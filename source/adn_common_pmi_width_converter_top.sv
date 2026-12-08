@@ -18,7 +18,7 @@ See LICENSE file in the project root for full license information
 
 */
 
-`include "pmi/typedef.svh"
+`include "adn_common_pmi/typedef.svh"
 module adn_common_pmi_width_converter_top #(
   parameter int ADDR_WIDTH     = 32, // Width of the address bus
   parameter int IN_DATA_WIDTH  = 32, // Width of the input data bus

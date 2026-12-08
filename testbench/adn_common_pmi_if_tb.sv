@@ -18,7 +18,7 @@ See LICENSE file in the project root for full license information
 
 */
 
-`include "pmi/typedef.svh"
+`include "adn_common_pmi/typedef.svh"
 
 module adn_common_pmi_if_tb;
 
