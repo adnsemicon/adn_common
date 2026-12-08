@@ -1,4 +1,4 @@
-# pmi/assign.svh  (include)
+# adn_common_pmi/assign.svh  (include)
 
 ### Author: Foez Ahmed (foez.official@gmail.com)
 
