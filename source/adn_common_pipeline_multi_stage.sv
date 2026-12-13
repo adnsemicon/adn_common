@@ -1,8 +1,30 @@
 /*
 
-@nemotron, write the purpose of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
+# ADN Common Multi-Stage Pipeline
 
-@nemotron, describe the use case of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
+A parameterized, ready/valid handshaking pipeline with configurable depth.
+
+## Purpose
+Provides a flexible multi-stage pipeline register chain that supports:
+- **Zero stages** (combinational pass-through)
+- **Single stage** (direct `adn_common_pipeline` instance)
+- **Multiple stages** (automatically cascaded `adn_common_pipeline` instances)
+
+Each stage implements skid-buffer style flow control with backpressure propagation, allowing elastic buffering between producer and consumer clock domains or logic blocks.
+
+## Key Features
+- Parameterizable `DATA_WIDTH` and `STAGES` (>= 0)
+- Asynchronous active-low reset (`arst_ni`) with synchronous clear (`clear_i`)
+- Full ready/valid handshaking on both upstream and downstream interfaces
+- Automatic generation of optimal structure based on `STAGES` value
+
+## Use Cases
+- **Clock domain crossing elasticity**: Insert between asynchronous clock domains to absorb metastability and provide buffering
+- **Timing closure**: Break long combinational paths by adding registered pipeline stages
+- **Flow control matching**: Connect high-throughput producers to slower consumers with backpressure
+- **Packet/transaction buffering**: Hold transactions during arbitration or resource contention
+- **Stream processing**: Pipeline data transformation stages (e.g., encryption, compression, formatting)
+- **Zero-latency bypass**: Configure `STAGES=0` for direct connection when pipeline not needed
 
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
@@ -105,3 +127,4 @@ module adn_common_pipeline_multi_stage #(
   end
 
 endmodule
+```
