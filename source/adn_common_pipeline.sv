@@ -65,11 +65,11 @@ module adn_common_pipeline #(
   always_comb data_out_o = data_reg;
 
   // Output valid when pipeline is full
-  always_comb data_out_valid_o = is_full & ~clear_i;
+  always_comb data_out_valid_o = is_full;
 
   // Next-state logic for pipeline full flag
   // Set when valid input accepted, clear when downstream ready and pipeline full
-  always_comb is_full_next = data_in_valid_i ? '1 : (data_out_ready_i ? '0 : data_out_valid_o);
+  always_comb is_full_next = data_in_valid_i ? '1 : ((data_out_ready_i | clear_i) ? '0 : is_full);
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SEQUENTIALS
