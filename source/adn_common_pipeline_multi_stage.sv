@@ -127,4 +127,3 @@ module adn_common_pipeline_multi_stage #(
   end
 
 endmodule
-```
