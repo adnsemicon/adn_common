@@ -15,7 +15,7 @@ This module is primarily used in high-speed digital designs to break long combin
 | 1.0      | 2026-07-20 | Foez Ahmed      | Stable release                                         |
 | 1.1      | 2026-08-01 | Foez Ahmed      | Ratified                                               |
 | 1.2      | 2026-08-15 | Foez Ahmed      | Added clear_i for pipeline flush capability            |
-
+| 1.3      | 2026-12-14 | Motasim Faiyaz | Bug fix, clear behavior fixed                           |
 Author : Foez Ahmed (foez.official@gmail.com)
 This file is part of https://github.com/adnsemicon/adn_common
 Copyright (c) 2026 ADN Semiconductors
@@ -58,8 +58,16 @@ module adn_common_pipeline #(
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // Input ready when pipeline not full, or when full and downstream is ready
-  always_comb data_in_ready_o = is_full ? (data_out_ready_i | clear_i) : arst_ni;
+  // Input ready when pipeline not full, or when full and downstream is ready.
+  // Never ready during clear (the clear cycle is a pure flush) or during reset.
+  // BUG (fixed): this used to be
+  //     is_full ? (data_out_ready_i | clear_i) : arst_ni;
+  //   i.e. ready was forced HIGH on a clear cycle. Combined with the old
+  //   "is_full <= data_in_valid_i" on clear, every stage in a multi-stage chain
+  //   swallowed the previous stage's valid/data instead of emptying, so stale
+  //   entries survived a clear (STAGES=3 full + 1 clear pulse -> is_full = 3'b110).
+  //   Now ready is LOW during clear, so nothing is accepted while flushing.
+  always_comb data_in_ready_o = ~clear_i & (is_full ? data_out_ready_i : arst_ni);
 
   // Output data comes from pipeline register
   always_comb data_out_o = data_reg;
@@ -67,9 +75,13 @@ module adn_common_pipeline #(
   // Output valid when pipeline is full
   always_comb data_out_valid_o = is_full;
 
-  // Next-state logic for pipeline full flag
+  // Next-state logic for pipeline full flag (non-clear case; clear is handled in the always_ff)
   // Set when valid input accepted, clear when downstream ready and pipeline full
-  always_comb is_full_next = data_in_valid_i ? '1 : ((data_out_ready_i | clear_i) ? '0 : is_full);
+  // BUG (fixed): this used to be
+  //     data_in_valid_i ? '1 : ((data_out_ready_i | clear_i) ? '0 : is_full);
+  //   The "| clear_i" term was dead/misleading because the always_ff handled clear
+  //   separately (and wrongly, see below). Clear is now owned by the always_ff only.
+  always_comb is_full_next = data_in_valid_i ? '1 : (data_out_ready_i ? '0 : is_full);
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SEQUENTIALS
@@ -80,15 +92,24 @@ module adn_common_pipeline #(
     if (~arst_ni) begin
       is_full <= '0;
     end else if (clear_i) begin
-      is_full <= data_in_valid_i;
+      // BUG (fixed): this used to be "is_full <= data_in_valid_i;"
+      //   On clear, each stage reloaded its upstream valid, so in a chain the
+      //   flush propagated one stage per cycle and needed clear_i held for STAGES
+      //   cycles. Only STAGES=1 looked correct (its input is the external port).
+      //   Now clear empties the stage in a single cycle, regardless of STAGES.
+      is_full <= '0;
     end else begin
       is_full <= is_full_next;
     end
   end
 
-  // Data register: capture input when valid and ready (pipeline not full)
+  // Data register: capture input when valid and ready (pipeline empty, or full with downstream ready)
+  // BUG (fixed): the enable used to be "arst_ni & data_in_valid_i & data_in_ready_o".
+  //   The arst_ni term put an async reset into a data-path enable (lint/glitch risk)
+  //   and was redundant: data_in_ready_o already includes arst_ni when empty.
+  //   Also the old comment said "(pipeline not full)", which was inaccurate.
   always_ff @(posedge clk_i) begin
-    if (arst_ni & data_in_valid_i & data_in_ready_o) begin
+    if (data_in_valid_i & data_in_ready_o) begin
       data_reg <= data_in_i;
     end
   end
