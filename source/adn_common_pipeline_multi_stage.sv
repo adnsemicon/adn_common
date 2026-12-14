@@ -30,7 +30,7 @@ Each stage implements skid-buffer style flow control with backpressure propagati
 |----------|------------|-----------------|--------------------------------------------------------|
 | 0.1      | 2026-12-13 | Foez Ahmed | Initial version                                        |
 | 1.0      | 2026-12-13 | Foez Ahmed | Stable release                                         |
-
+| 1.1      | 2026-12-14 | Motasim Faiyaz | Bug fix                                                |
 Author : Foez Ahmed (foez.official@gmail.com)
 This file is part of adnsemicon/adn_common
 Copyright (c) 2026 ADN Semiconductors
@@ -61,8 +61,21 @@ module adn_common_pipeline_multi_stage #(
 );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
+  // PARAMETER CHECK
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+
+  // BUG (fixed): there used to be no check on STAGES. A negative value silently fell
+  //   into gen_multi_stage and died with a confusing packed-range / genvar error.
+  //   Now it fails at elaboration with a clear message.
+  if (STAGES < 0) begin : gen_stages_check
+    $fatal(1, "adn_common_pipeline_multi_stage: STAGES must be >= 0 (got %0d)", STAGES);
+  end
+
+  //////////////////////////////////////////////////////////////////////////////////////////////////
   // STAGES == 0: Pass-Through (Combinational Bypass)
   //////////////////////////////////////////////////////////////////////////////////////////////////
+
+  // NOTE: STAGES==0 is a pure wire bypass; clear_i and arst_ni have no effect here (nothing to flush).
 
   if (STAGES == 0) begin : gen_passthrough
     assign data_out_o       = data_in_i;
@@ -104,6 +117,9 @@ module adn_common_pipeline_multi_stage #(
     assign data_in_ready_o = stage_ready[0];
 
     // Instantiate cascaded pipeline registers
+    // (The clear bug lived in adn_common_pipeline, not here: with the old stage,
+    //  clear_i made every stage load its upstream valid, so a 1-cycle clear left
+    //  STAGES-1 stale entries. The stage now empties itself, so this chain needed no change.)
     for (genvar i = 0; i < STAGES; i++) begin : gen_stages
       adn_common_pipeline #(
           .DATA_WIDTH(DATA_WIDTH)

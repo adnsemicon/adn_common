@@ -24,8 +24,8 @@ See LICENSE file in the project root for full license information
 */
 
 module adn_common_dual_port_ram #(
-    parameter int DATA_WIDTH = 32,  // Width of the data bus in bits
-    parameter int ADDR_WIDTH = 8    // Width of the address bus (determines depth)
+    parameter longint DATA_WIDTH = 32,  // Width of the data bus in bits
+    parameter longint ADDR_WIDTH = 8    // Width of the address bus (determines depth)
 ) (
     //Clock/Reset
     input logic clk_i,  // Write clock
@@ -45,20 +45,20 @@ module adn_common_dual_port_ram #(
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   // Dual-Port memory matrix array: The physical storage element
-  logic [DATA_WIDTH-1:0] mem_core[2**ADDR_WIDTH];
+  logic [DATA_WIDTH-1:0] mem_core[bit [ADDR_WIDTH-1:0]];
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SEQUENTIALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   // Synchronous Write Channel (wr_clk_i Domain): Handles data storage into the memory array
-  always_ff @(posedge clk_i iff wr_en_i) mem_core[wr_addr_i] <= wr_data_i;
+  always @(posedge clk_i) if (wr_en_i) #1step mem_core[wr_addr_i] = wr_data_i;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   // Asynchronous Read Channel: Instantly reflects changes on rd_addr_i when rd_en_i is high
-  always_comb rd_data_o = mem_core[rd_addr_i];
+  always @(clk_i or rd_addr_i) rd_data_o = mem_core[rd_addr_i];
 
 endmodule
