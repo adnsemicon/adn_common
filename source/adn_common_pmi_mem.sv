@@ -35,9 +35,8 @@ module adn_common_pmi_mem #(
   // LOCALPARAMS GENERATED
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  localparam int ADDR_WIDTH = $bits(type (req_i.maddr));
-  localparam int DATA_WIDTH = $bits(type (req_i.mwdata));
-  localparam int RSP_WIDTH  = $bits(type (rsp_o));
+  localparam int ADDR_WIDTH = $bits(req_i.maddr);
+  localparam int DATA_WIDTH = $bits(req_i.mwdata);
   localparam int DROP_BITS  = $clog2(DATA_WIDTH / 8);
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
