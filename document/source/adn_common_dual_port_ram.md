@@ -12,8 +12,8 @@
 
 |Name|Type|Dimension|Default|Description|
 |-|-|-|-|-|
-|DATA_WIDTH|int||32|Width of the data bus in bits|
-|ADDR_WIDTH|int||8|Width of the address bus (determines depth)|
+|DATA_WIDTH|longint||32|Width of the data bus in bits|
+|ADDR_WIDTH|longint||8|Width of the address bus (determines depth)|
 
 
 ## Ports
