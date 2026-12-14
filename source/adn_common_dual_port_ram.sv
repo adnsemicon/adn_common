@@ -24,8 +24,8 @@ See LICENSE file in the project root for full license information
 */
 
 module adn_common_dual_port_ram #(
-    parameter int DATA_WIDTH = 32,  // Width of the data bus in bits
-    parameter int ADDR_WIDTH = 8    // Width of the address bus (determines depth)
+    parameter longint DATA_WIDTH = 32,  // Width of the data bus in bits
+    parameter longint ADDR_WIDTH = 8    // Width of the address bus (determines depth)
 ) (
     //Clock/Reset
     input logic clk_i,  // Write clock
