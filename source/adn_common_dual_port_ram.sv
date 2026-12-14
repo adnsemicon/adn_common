@@ -52,13 +52,13 @@ module adn_common_dual_port_ram #(
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   // Synchronous Write Channel (wr_clk_i Domain): Handles data storage into the memory array
-  always_ff @(posedge clk_i iff wr_en_i) mem_core[wr_addr_i] <= wr_data_i;
+  always @(posedge clk_i) if (wr_en_i) #1step mem_core[wr_addr_i] = wr_data_i;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   // Asynchronous Read Channel: Instantly reflects changes on rd_addr_i when rd_en_i is high
-  always_comb rd_data_o = mem_core[rd_addr_i];
+  always @(clk_i or rd_addr_i) rd_data_o = mem_core[rd_addr_i];
 
 endmodule
