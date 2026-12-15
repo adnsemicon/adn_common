@@ -44,5 +44,6 @@ This module is designed for scenarios requiring asynchronous data buffering betw
 | 0.1      | 2026-07-28 | Ahasan Ullah Khalid | Initial version                                    |
 | 1.0      | 2026-07-28 | Ahasan Ullah Khalid | Stable release                                     |
 | 1.1      | 2026-08-01 | Foez Ahmed          | Ratified                                           |
+| 2.1      | 2026-12-15 | Foez Ahmed          | Utilied Associative array instead or static        |
 
 Author : Ahasan Ullah Khalid (aukhalid02@gmail.com)
