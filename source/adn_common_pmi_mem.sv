@@ -37,7 +37,6 @@ module adn_common_pmi_mem #(
 
   localparam int ADDR_WIDTH = $bits(req_i.maddr);
   localparam int DATA_WIDTH = $bits(req_i.mwdata);
-  localparam int DROP_BITS  = $clog2(DATA_WIDTH / 8);
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SIGNALS
@@ -54,6 +53,8 @@ module adn_common_pmi_mem #(
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   // Grant logic and response initialization
+  always_comb addr = req_i.maddr;
+
   always_comb rsp_o.mgnt = req_i.mreq;
   always_comb rsp_o.mresp = '0;
 

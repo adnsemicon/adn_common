@@ -74,7 +74,7 @@ module adn_common_synchronizer #(
 
 `ifdef SIMULATION
   initial begin
-    if (STAGES > 3) begin
+    if (STAGES > 5) begin
       $display("\033[1;33m%m Is %0d stages actually necessary?\033[0m", STAGES);
     end
   end

@@ -23,25 +23,33 @@ See LICENSE file in the project root for full license information
 */
 
 interface adn_common_pmi_if #(
-    parameter type req_t = logic, // Request structure type definition
-    parameter type rsp_t = logic  // Response structure type definition
+    parameter type req_t = logic,  // Request structure type definition
+    parameter type rsp_t = logic   // Response structure type definition
 ) (
-    input logic arst_ni,          // Active-low asynchronous reset
-    input logic clk_i             // System clock input
+    input logic arst_ni,  // Active-low asynchronous reset
+    input logic clk_i     // System clock input
 );
+
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  // LOCAL PARAMETERS
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+
+  localparam int ADDR_WIDTH = $bits(type (req_t.maddr));
+  localparam int DATA_WIDTH = $bits(type (req_t.mwdata));
+  localparam int STRB_WIDTH = DATA_WIDTH/8;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  req_t req; // Request payload structure
-  rsp_t rsp; // Response payload structure
+  req_t req;  // Request payload structure
+  rsp_t rsp;  // Response payload structure
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // VARIABLES
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  bit   is_aligned; // Synchronization flag for transaction alignment
+  bit   is_aligned;  // Synchronization flag for transaction alignment
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // MODPORTS
@@ -81,13 +89,17 @@ interface adn_common_pmi_if #(
 
   longint id_q_msend [$];
   longint n_id_msend;
-  task automatic msend(input logic [31:0] addr, input logic we, input logic [31:0] wdata,
-                       input logic [3:0] strb);
+  task automatic msend(input logic [ADDR_WIDTH-1:0] addr, input logic we, input logic [DATA_WIDTH-1:0] wdata,
+                       input logic [STRB_WIDTH-1:0] strb = '1);
     longint t_id;
     t_id = n_id_msend;
     n_id_msend++;
     id_q_msend.push_back(t_id);
-    forever @(id_q_msend.size()) if (id_q_msend[0] == t_id) break;
+
+    forever begin
+      if (id_q_msend[0] == t_id) break;
+      else @(posedge clk_i);
+    end
 
     if (arst_ni) begin
       wait (is_aligned);
@@ -107,12 +119,17 @@ interface adn_common_pmi_if #(
 
   longint id_q_mrecv [$];
   longint n_id_mrecv;
-  task automatic mrecv(output logic [31:0] rdata, output logic resp);
+  task automatic mrecv(output logic [DATA_WIDTH-1:0] rdata, output logic resp);
     longint t_id;
     t_id = n_id_mrecv;
     n_id_mrecv++;
     id_q_mrecv.push_back(t_id);
-    forever @(id_q_mrecv.size()) if (id_q_mrecv[0] == t_id) break;
+
+    forever begin
+      if (id_q_mrecv[0] == t_id) break;
+      else @(posedge clk_i);
+    end
+
 
     if (arst_ni) begin
       do @(posedge clk_i); while (arst_ni && rsp.mack !== 1);
@@ -127,12 +144,16 @@ interface adn_common_pmi_if #(
 
   longint id_q_ssend [$];
   longint n_id_ssend;
-  task automatic ssend(input logic [31:0] rdata, input logic resp);
+  task automatic ssend(input logic [DATA_WIDTH-1:0] rdata, input logic resp);
     longint t_id;
     t_id = n_id_ssend;
     n_id_ssend++;
     id_q_ssend.push_back(t_id);
-    forever @(id_q_ssend.size()) if (id_q_ssend[0] == t_id) break;
+
+    forever begin
+      if (id_q_ssend[0] == t_id) break;
+      else @(posedge clk_i);
+    end
 
     if (arst_ni) begin
       wait (is_aligned);
@@ -150,13 +171,17 @@ interface adn_common_pmi_if #(
 
   longint id_q_srecv [$];
   longint n_id_srecv;
-  task automatic srecv(output logic [31:0] addr, output logic we, output logic [31:0] wdata,
-                       output logic [3:0] strb);
+  task automatic srecv(output logic [ADDR_WIDTH-1:0] addr, output logic we, output logic [DATA_WIDTH-1:0] wdata,
+                       output logic [STRB_WIDTH-1:0] strb);
     longint t_id;
     t_id = n_id_srecv;
     n_id_srecv++;
     id_q_srecv.push_back(t_id);
-    forever @(id_q_srecv.size()) if (id_q_srecv[0] == t_id) break;
+
+    forever begin
+      if (id_q_srecv[0] == t_id) break;
+      else @(posedge clk_i);
+    end
 
     if (arst_ni) begin
       wait (is_aligned);
@@ -173,8 +198,8 @@ interface adn_common_pmi_if #(
   endtask
 
 
-  task automatic mwrite(input logic [31:0] addr, input logic [31:0] data, input logic [3:0] strb,
-                        output logic resp);
+  task automatic mwrite(input logic [ADDR_WIDTH-1:0] addr, input logic [DATA_WIDTH-1:0] data,
+                        input logic [STRB_WIDTH-1:0] strb = '1, output logic resp);
     int dummy;
     fork
       msend(addr, '1, data, strb);
@@ -183,7 +208,7 @@ interface adn_common_pmi_if #(
   endtask
 
 
-  task automatic mread(input logic [31:0] addr, output logic [31:0] data, output logic resp);
+  task automatic mread(input logic [ADDR_WIDTH-1:0] addr, output logic [DATA_WIDTH-1:0] data, output logic resp);
     fork
       msend(addr, '0, '0, '0);
       mrecv(data, resp);
