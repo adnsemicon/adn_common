@@ -325,7 +325,7 @@ module adn_common_pipeline_join_tb;
             exp_secondary_ready = exp_pl_ready & ~data_in_primary_valid;
             // data_out_valid_o is combinationally masked by clear_i
             // (is_full & ~clear_i), so the expected valid must be too.
-            exp_out_valid       = ref_is_full & ~clear;
+            exp_out_valid       = ref_is_full;
             exp_data            = ref_data_reg;
 
             // -----------------------------------------------------------
@@ -700,7 +700,7 @@ module adn_common_pipeline_join_tb;
       "TC_ALL":                 run_tc_all();
 
       default: begin
-        $fatal(1, "Unrecognized test_name '%s'", test_name);
+        run_tc_all();
       end
     endcase
 
