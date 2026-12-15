@@ -14,6 +14,7 @@ This module is designed for scenarios requiring asynchronous data buffering betw
 | 0.1      | 2026-07-28 | Ahasan Ullah Khalid | Initial version                                    |
 | 1.0      | 2026-07-28 | Ahasan Ullah Khalid | Stable release                                     |
 | 1.1      | 2026-08-01 | Foez Ahmed          | Ratified                                           |
+| 2.1      | 2026-12-15 | Foez Ahmed          | Utilied Associative array instead or static        |
 
 Author : Ahasan Ullah Khalid (aukhalid02@gmail.com)
 This file is part of adnsemicon/adn_common
@@ -44,21 +45,29 @@ module adn_common_dual_port_ram #(
   // SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // Dual-Port memory matrix array: The physical storage element
   logic [DATA_WIDTH-1:0] mem_core[bit [ADDR_WIDTH-1:0]];
+  event write_happened;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SEQUENTIALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // Synchronous Write Channel (wr_clk_i Domain): Handles data storage into the memory array
-  always @(posedge clk_i) if (wr_en_i) #1step mem_core[wr_addr_i] = wr_data_i;
+  always @(posedge clk_i) begin
+    if (wr_en_i) begin
+      logic [ADDR_WIDTH-1:0] local_wr_addr;
+      logic [DATA_WIDTH-1:0] local_wr_data;
+      local_wr_addr = wr_addr_i;
+      local_wr_data = wr_data_i;
+      #1step;
+      mem_core[local_wr_addr] = local_wr_data;
+      ->write_happened;
+    end
+  end
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // Asynchronous Read Channel: Instantly reflects changes on rd_addr_i when rd_en_i is high
-  always @(clk_i or rd_addr_i) rd_data_o = mem_core[rd_addr_i];
+  always @(write_happened or rd_addr_i) rd_data_o = mem_core[rd_addr_i];
 
 endmodule
