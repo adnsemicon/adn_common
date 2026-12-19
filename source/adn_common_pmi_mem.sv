@@ -20,15 +20,15 @@ See LICENSE file in the project root for full license information
 */
 
 module adn_common_pmi_mem #(
-    parameter type pmi_req_t = logic, // PMI request structure type
-    parameter type pmi_rsp_t = logic, // PMI response structure type
-    parameter int  LATENCY   = 5      // Pipeline latency for memory access
+    parameter type pmi_req_t = logic,  // PMI request structure type
+    parameter type pmi_rsp_t = logic,  // PMI response structure type
+    parameter int  LATENCY   = 5       // Pipeline latency for memory access
 ) (
-    input logic arst_ni, // Asynchronous active-low reset
-    input logic clk_i,   // System clock
+    input logic arst_ni,  // Asynchronous active-low reset
+    input logic clk_i,    // System clock
 
-    input  pmi_req_t req_i, // PMI request input
-    output pmi_rsp_t rsp_o  // PMI response output
+    input  pmi_req_t req_i,  // PMI request input
+    output pmi_rsp_t rsp_o   // PMI response output
 );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -37,23 +37,20 @@ module adn_common_pmi_mem #(
 
   localparam int ADDR_WIDTH = $bits(req_i.maddr);
   localparam int DATA_WIDTH = $bits(req_i.mwdata);
+  localparam int DROP_BITS = $clog2(DATA_WIDTH / 8);
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  logic [DATA_WIDTH/8-1:0][7:0] wdata; // Write data bus with byte-level granularity
-  logic [DATA_WIDTH/8-1:0][7:0] rdata; // Read data bus from memory
-  logic [  ADDR_WIDTH-1:0]      addr;  // Memory address bus
+  logic [DATA_WIDTH/8-1:0][7:0] wdata;  // Write data bus with byte-level granularity
+  logic [DATA_WIDTH/8-1:0][7:0] rdata;  // Read data bus from memory
 
-  logic                         do_write; // Internal write enable signal
+  logic                         do_write;  // Internal write enable signal
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  // Grant logic and response initialization
-  always_comb addr = req_i.maddr;
 
   always_comb rsp_o.mgnt = req_i.mreq;
   always_comb rsp_o.mresp = '0;
@@ -87,14 +84,14 @@ module adn_common_pmi_mem #(
 
   // Dual-port RAM primitive for data storage
   adn_common_dual_port_ram #(
-      .DATA_WIDTH(DATA_WIDTH),
-      .ADDR_WIDTH(ADDR_WIDTH)
+      .ADDR_WIDTH(ADDR_WIDTH - DROP_BITS),
+      .DATA_WIDTH(DATA_WIDTH)
   ) u_mem (
       .clk_i    (clk_i),
       .wr_en_i  (do_write),
-      .wr_addr_i(addr),
+      .wr_addr_i(req_i.maddr[ADDR_WIDTH:DROP_BITS]),
       .wr_data_i(wdata),
-      .rd_addr_i(addr),
+      .rd_addr_i(req_i.maddr[ADDR_WIDTH:DROP_BITS]),
       .rd_data_o(rdata)
   );
 
