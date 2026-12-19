@@ -20,12 +20,7 @@ See LICENSE file in the project root for full license information
 
 module adn_common_bin_gray_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  // bring in the testbench essentials functions and macros
-  `include "vip/adn_common_tb_headers.sv"
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
@@ -195,16 +190,16 @@ module adn_common_bin_gray_tb;
         if (gray_out !== ref_gray_out) begin
           $error("Mismatch detected: bin_in=%0h, gray_out=%0h, ref_gray_out=%0h", bin_in, gray_out,
                  ref_gray_out);
-          note_case(0);
+          `NOTE_CASE(0)
         end else begin
-          note_case(1);
+          `NOTE_CASE(1)
         end
         if (bin_out !== ref_bin_out) begin
           $error("Mismatch detected: gray_in=%0h, bin_out=%0h, ref_bin_out=%0h", gray_in, bin_out,
                  ref_bin_out);
-          note_case(0);
+          `NOTE_CASE(0)
         end else begin
-          note_case(1);
+          `NOTE_CASE(1)
         end
       end
 

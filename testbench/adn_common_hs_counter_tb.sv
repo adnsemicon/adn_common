@@ -34,12 +34,7 @@ See LICENSE file in the project root for full license information
 
 module adn_common_hs_counter_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  // bring in the testbench essentials functions and macros
-  `include "vip/adn_common_tb_headers.sv"
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
@@ -86,7 +81,7 @@ module adn_common_hs_counter_tb;
   adn_common_hs_counter #(
       .DEPTH(DEPTH)
   ) dut (
-      .clk_i(clk_i),
+      .clk_i  (clk_i),
       .arst_ni(arst_ni),
 
       .data_in_valid_i(data_in_valid_i),
@@ -103,394 +98,378 @@ module adn_common_hs_counter_tb;
   // Reset Task
 
   task automatic reset_dut();
-  begin
-    data_in_valid_i  = 1'b0;
-    data_out_ready_i = 1'b0;
+    begin
+      data_in_valid_i = 1'b0;
+      data_out_ready_i = 1'b0;
 
-    arst_ni = 1'b0;
-    repeat(2) @(posedge clk_i);
-    arst_ni = 1'b1;
-    @(posedge clk_i);
+      arst_ni = 1'b0;
+      repeat (2) @(posedge clk_i);
+      arst_ni = 1'b1;
+      @(posedge clk_i);
 
-  end
+    end
   endtask
 
 
-// Push Task
+  // Push Task
   task automatic push();
-  begin
+    begin
 
-    @(negedge clk_i);
-    data_in_valid_i = 1'b1;
+      @(negedge clk_i);
+      data_in_valid_i = 1'b1;
 
-    @(negedge clk_i);
-    data_in_valid_i = 1'b0;
+      @(negedge clk_i);
+      data_in_valid_i = 1'b0;
 
-  end
+    end
   endtask
 
-// Pop Task
-task automatic pop();
-begin
+  // Pop Task
+  task automatic pop();
+    begin
 
-    @(negedge clk_i);
-    data_out_ready_i = 1'b1;
+      @(negedge clk_i);
+      data_out_ready_i = 1'b1;
 
-    @(negedge clk_i);
-    data_out_ready_i = 1'b0;
+      @(negedge clk_i);
+      data_out_ready_i = 1'b0;
 
-end
-endtask
+    end
+  endtask
 
-// Push + Pop Same Cycle
-task automatic push_pop();
-begin
+  // Push + Pop Same Cycle
+  task automatic push_pop();
+    begin
 
-    @(negedge clk_i);
-    data_in_valid_i  = 1'b1;
-    data_out_ready_i = 1'b1;
+      @(negedge clk_i);
+      data_in_valid_i  = 1'b1;
+      data_out_ready_i = 1'b1;
 
-    @(negedge clk_i);
-    data_in_valid_i  = 1'b0;
-    data_out_ready_i = 1'b0;
+      @(negedge clk_i);
+      data_in_valid_i  = 1'b0;
+      data_out_ready_i = 1'b0;
 
-end
-endtask
+    end
+  endtask
 
-// Count Checker
-task automatic check_count(input int expected);
+  // Count Checker
+  task automatic check_count(input int expected);
 
-begin
-    if(count_o !== expected) begin
-        $error("COUNT ERROR : Expected=%0d Got=%0d",
-                expected,count_o);
+    begin
+      if (count_o !== expected) begin
+        $error("COUNT ERROR : Expected=%0d Got=%0d", expected, count_o);
         error_count++;
+      end else begin
+        $display("COUNT OK : Expected=%0d Got=%0d", expected, count_o);
+      end
+
     end
-    else begin
-        $display("COUNT OK : Expected=%0d Got=%0d",
-                 expected,count_o);
-    end
 
-end
-
-endtask
+  endtask
 
 
-//Tests:
-// Reset Test
-task automatic reset_test();
+  //Tests:
+  // Reset Test
+  task automatic reset_test();
 
-begin
+    begin
 
-    error_count = 0;
-    reset_dut();
-    if(count_o !== 0) begin
+      error_count = 0;
+      reset_dut();
+      if (count_o !== 0) begin
         $error("Reset failed : count not zero");
         error_count++;
-    end
-  
-    else begin
+      end else begin
         $display("Reset test passed : %0d", count_o);
+      end
+      `NOTE_CASE(error_count == 0)
     end
-    note_case(error_count == 0);
-end
 
-endtask
+  endtask
 
-//Single Push Test
-task automatic single_push_test();
+  //Single Push Test
+  task automatic single_push_test();
 
-begin
+    begin
 
-    error_count = 0;
-    reset_dut();
-    push();
+      error_count = 0;
+      reset_dut();
+      push();
 
-    check_count(1);
+      check_count(1);
 
-    note_case(error_count == 0);
-end
+      `NOTE_CASE(error_count == 0)
+    end
 
-endtask
+  endtask
 
-//Multiple Push Test
-task automatic multiple_push_test();
+  //Multiple Push Test
+  task automatic multiple_push_test();
 
-begin
-    error_count = 0;
-    reset_dut();
+    begin
+      error_count = 0;
+      reset_dut();
 
-    repeat(5)
-        push();
+      repeat (5) push();
 
-    check_count(5);
-    note_case(error_count == 0);
-end
+      check_count(5);
+      `NOTE_CASE(error_count == 0)
+    end
 
-endtask
+  endtask
 
-//Single Pop Test
-task automatic single_pop_test();
+  //Single Pop Test
+  task automatic single_pop_test();
 
-begin
-    error_count = 0;
-    reset_dut();
+    begin
+      error_count = 0;
+      reset_dut();
 
-    push();
+      push();
 
-    pop();
+      pop();
 
-    check_count(0);
-    note_case(error_count == 0);
+      check_count(0);
+      `NOTE_CASE(error_count == 0)
 
-end
+    end
 
-endtask
+  endtask
 
-// Multiple Pop Test
-task automatic multiple_pop_test();
+  // Multiple Pop Test
+  task automatic multiple_pop_test();
 
-begin
-    error_count = 0;
-    reset_dut();
+    begin
+      error_count = 0;
+      reset_dut();
 
-    // Create initial occupancy = 6
-    repeat(6)
-        push();
+      // Create initial occupancy = 6
+      repeat (6) push();
 
-    repeat(3)
-        pop();
+      repeat (3) pop();
 
-    check_count(3);
-    note_case(error_count == 0);
+      check_count(3);
+      `NOTE_CASE(error_count == 0)
 
-end
+    end
 
-endtask
+  endtask
 
-// Full Test
-task automatic full_test();
+  // Full Test
+  task automatic full_test();
 
-begin
-    error_count = 0;
-    reset_dut();
+    begin
+      error_count = 0;
+      reset_dut();
 
-    // Fill counter up to DEPTH
+      // Fill counter up to DEPTH
 
-    repeat(DEPTH)
-        push();
+      repeat (DEPTH) push();
 
-    check_count(DEPTH);
+      check_count(DEPTH);
 
-    if(data_in_ready_o) begin
+      if (data_in_ready_o) begin
 
         $error("FULL TEST FAILED : ready should be LOW");
         error_count++;
 
+      end
+      `NOTE_CASE(error_count == 0)
+
     end
-    note_case(error_count == 0);
 
-end
+  endtask
 
-endtask
+  // Empty Test
+  task automatic empty_test();
 
-// Empty Test
-task automatic empty_test();
+    begin
+      error_count = 0;
+      reset_dut();
 
-begin
-    error_count = 0;
-    reset_dut();
+      check_count(0);
 
-    check_count(0);
-
-    if(data_out_valid_o) begin
+      if (data_out_valid_o) begin
 
         $error("EMPTY TEST FAILED : valid should be LOW");
         error_count++;
 
-    end
+      end
 
-    if(!data_in_ready_o) begin
+      if (!data_in_ready_o) begin
 
         $error("EMPTY TEST FAILED : ready should be HIGH");
         error_count++;
 
+      end
+
+      `NOTE_CASE(error_count == 0)
     end
 
-    note_case(error_count == 0);
-end
+  endtask
 
-endtask
+  // Overflow Test
+  task automatic overflow_test();
 
-// Overflow Test
-task automatic overflow_test();
+    begin
+      error_count = 0;
+      reset_dut();
 
-begin
-    error_count = 0;
-    reset_dut();
+      repeat (DEPTH) push();
 
-    repeat(DEPTH)
-        push();
+      check_count(DEPTH);
 
-    check_count(DEPTH);
+      // Try extra push
+      push();
+      $display("Attempted to push when full....");
 
-    // Try extra push
-    push();
-    $display("Attempted to push when full...."); 
+      // Count should not increase
+      check_count(DEPTH);
+      `NOTE_CASE(error_count == 0)
+    end
 
-    // Count should not increase
-    check_count(DEPTH);
-    note_case(error_count == 0);
-end
+  endtask
 
-endtask
+  // Underflow Test
+  task automatic underflow_test();
 
-// Underflow Test
-task automatic underflow_test();
+    begin
+      error_count = 0;
+      reset_dut();
 
-begin
-    error_count = 0;
-    reset_dut();
+      check_count(0);
 
-    check_count(0);
+      // Try pop when empty
+      pop();
 
-    // Try pop when empty
-    pop();
+      $display("Attempted to pop when empty....");
+      // Count should remain zero
 
-    $display("Attempted to pop when empty....");
-    // Count should remain zero
+      check_count(0);
+      `NOTE_CASE(error_count == 0)
+    end
 
-    check_count(0);
-    note_case(error_count == 0);
-end
+  endtask
 
-endtask
+  // Simultaneous Push Pop Test
+  task automatic simultaneous_test();
 
-// Simultaneous Push Pop Test
-task automatic simultaneous_test();
+    begin
+      error_count = 0;
+      reset_dut();
 
-begin
-    error_count = 0;
-    reset_dut();
+      // Create initial occupancy = 4
+      repeat (4) push();
 
-    // Create initial occupancy = 4
-    repeat(4)
-        push();
+      $display("Before simultaneous push_pop...");
+      check_count(4);
 
-    $display("Before simultaneous push_pop...");
-    check_count(4);
+      // One push and one pop together
+      $display("Performing simultaneous push_pop...");
+      push_pop();
 
-    // One push and one pop together
-    $display("Performing simultaneous push_pop...");
-    push_pop();
+      // Count should not change
+      check_count(4);
+      `NOTE_CASE(error_count == 0)
 
-    // Count should not change
-    check_count(4);
-    note_case(error_count == 0);
+    end
 
-end
+  endtask
 
-endtask
+  // Boundary Test (Empty and Full)
+  task automatic boundary_test();
 
-// Boundary Test (Empty and Full)
-task automatic boundary_test();
+    begin
+      error_count = 0;
+      // Empty Boundary
+      $display("\033[1;32mEMPTY BOUNDARY TEST:\033[0m");
+      reset_dut();
 
-begin
-    error_count = 0;
-    // Empty Boundary
-    $display("\033[1;32mEMPTY BOUNDARY TEST:\033[0m");
-    reset_dut();
+      $display("EMPTY STATE : Expected=0 Got=%0d", count_o);
 
-    $display("EMPTY STATE : Expected=0 Got=%0d",
-              count_o);
-
-    if(data_out_valid_o) begin
+      if (data_out_valid_o) begin
         $error("EMPTY BOUNDARY FAILED : valid should be LOW");
         error_count++;
-    end
+      end
 
-    if(!data_in_ready_o) begin
+      if (!data_in_ready_o) begin
         $error("EMPTY BOUNDARY FAILED : ready should be HIGH");
         error_count++;
-    end
+      end
 
-    // Push from empty
+      // Push from empty
 
-    push();
+      push();
 
-    $display("AFTER PUSH FROM EMPTY...");
-    check_count(1);
+      $display("AFTER PUSH FROM EMPTY...");
+      check_count(1);
 
-    note_case(error_count == 0);
+      `NOTE_CASE(error_count == 0)
 
-    // Full Boundary
+      // Full Boundary
 
-    $display("\033[1;32mFULL BOUNDARY TEST:\033[0m");
-    error_count = 0;
-    reset_dut();
+      $display("\033[1;32mFULL BOUNDARY TEST:\033[0m");
+      error_count = 0;
+      reset_dut();
 
-     $display("EMPTY STATE : Expected=0 Got=%0d",
-              count_o);
+      $display("EMPTY STATE : Expected=0 Got=%0d", count_o);
 
-    repeat(DEPTH)
-        push();
+      repeat (DEPTH) push();
 
-    $display("FULL STATE : Expected=%0d Got=%0d",
-              DEPTH,
-              count_o);
+      $display("FULL STATE : Expected=%0d Got=%0d", DEPTH, count_o);
 
-    if(data_in_ready_o) begin
+      if (data_in_ready_o) begin
         $error("FULL BOUNDARY FAILED : ready should be LOW");
         error_count++;
-    end
+      end
 
-    if(!data_out_valid_o) begin
+      if (!data_out_valid_o) begin
         $error("FULL BOUNDARY FAILED : valid should be HIGH");
         error_count++;
+      end
+
+      // Pop from full
+
+      pop();
+
+      $display("AFTER POP FROM FULL...");
+
+      check_count(DEPTH - 1);
+      `NOTE_CASE(error_count == 0)
+
     end
 
-    // Pop from full
-
-    pop();
-
-    $display("AFTER POP FROM FULL...");
-
-    check_count(DEPTH-1);
-    note_case(error_count == 0);
-
-end
-
-endtask
+  endtask
 
 
-// Random Test
+  // Random Test
 
-task automatic random_test();
+  task automatic random_test();
 
-int expected_count;
-int i;
+    int   expected_count;
+    int   i;
 
-logic rand_in;
-logic rand_out;
+    logic rand_in;
+    logic rand_out;
 
-logic in_fire;
-logic out_fire;
+    logic in_fire;
+    logic out_fire;
 
-begin
-    error_count = 0;
-    reset_dut();
+    begin
+      error_count = 0;
+      reset_dut();
 
-    expected_count = 0;
-    i = 0;
+      expected_count = 0;
+      i = 0;
 
-    repeat(10) begin
+      repeat (10) begin
 
         @(negedge clk_i);
 
-        rand_in  = $urandom_range(0,1);
-        rand_out = $urandom_range(0,1);
+        rand_in = $urandom_range(0, 1);
+        rand_out = $urandom_range(0, 1);
 
-        data_in_valid_i  = rand_in;
+        data_in_valid_i = rand_in;
         data_out_ready_i = rand_out;
 
         @(posedge clk_i);
@@ -502,94 +481,82 @@ begin
 
         // Update reference model
 
-        case ({in_fire,out_fire})
+        case ({
+          in_fire, out_fire
+        })
 
-            2'b10:
-                expected_count++;
+          2'b10: expected_count++;
 
-            2'b01:
-                expected_count--;
+          2'b01: expected_count--;
 
-            default:
-                expected_count = expected_count;
+          default: expected_count = expected_count;
 
         endcase
 
         #1;
 
-        $display(
-          "cycle=%0d in=%b out=%b expected=%0d got=%0d",
-          i,
-          in_fire,
-          out_fire,
-          expected_count,
-          count_o
-        );
+        $display("cycle=%0d in=%b out=%b expected=%0d got=%0d", i, in_fire, out_fire,
+                 expected_count, count_o);
 
-        if(count_o !== expected_count) begin
+        if (count_o !== expected_count) begin
 
-            $error(
-              "RANDOM ERROR cycle=%0d expected=%0d got=%0d",
-              i,
-              expected_count,
-              count_o
-            );
-            error_count++;
+          $error("RANDOM ERROR cycle=%0d expected=%0d got=%0d", i, expected_count, count_o);
+          error_count++;
         end
         i++;
+      end
+
+      data_in_valid_i  = 0;
+      data_out_ready_i = 0;
+      `NOTE_CASE(error_count == 0)
+
     end
 
-    data_in_valid_i  = 0;
-    data_out_ready_i = 0;
-  note_case(error_count == 0);
+  endtask
 
-end
-
-endtask
- 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // PROCEDURALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
-initial begin
+  initial begin
 
-    case(test_name)
+    case (test_name)
 
-        "reset": reset_test();
-            
-        "single_push": single_push_test();
-            
-        "multiple_push": multiple_push_test();
-            
-        "single_pop": single_pop_test();
-            
-        "multiple_pop": multiple_pop_test();
-            
-        "full": full_test();
-            
-        "empty": empty_test();
-            
-        "overflow": overflow_test();
-            
-        "underflow": underflow_test();
-            
-        "simultaneous": simultaneous_test();
-                   
-        "boundary": boundary_test();
-            
-        "random": random_test();
-            
-        default: begin
+      "reset": reset_test();
+
+      "single_push": single_push_test();
+
+      "multiple_push": multiple_push_test();
+
+      "single_pop": single_pop_test();
+
+      "multiple_pop": multiple_pop_test();
+
+      "full": full_test();
+
+      "empty": empty_test();
+
+      "overflow": overflow_test();
+
+      "underflow": underflow_test();
+
+      "simultaneous": simultaneous_test();
+
+      "boundary": boundary_test();
+
+      "random": random_test();
+
+      default: begin
         $fatal(1, "Unrecognized test_name '%s'", test_name);
 
       end
-      
+
     endcase
 
     #100ns;
 
     $finish;
 
-end
+  end
 endmodule
-  
+
 

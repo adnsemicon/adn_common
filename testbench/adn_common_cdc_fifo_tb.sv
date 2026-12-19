@@ -23,21 +23,16 @@ See LICENSE file in the project root for full license information
 
 module adn_common_cdc_fifo_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  // bring in the testbench essentials functions and macros
-  `include "vip/adn_common_tb_headers.sv"
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  localparam int DATA_WIDTH  = 8;
-  localparam int FIFO_SIZE   = 2;
+  localparam int DATA_WIDTH = 8;
+  localparam int FIFO_SIZE = 2;
   localparam int SYNC_STAGES = 2;
-  localparam int DEPTH       = 1 << FIFO_SIZE;
+  localparam int DEPTH = 1 << FIFO_SIZE;
 
   // Asynchronous clock periods with non-integer ratio
   localparam time WrClkPeriod = 7ns;
@@ -72,7 +67,7 @@ module adn_common_cdc_fifo_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   // Reference queue for end-to-end scoreboard data integrity check
-  logic [DATA_WIDTH-1:0] expected_q[$];
+  logic [DATA_WIDTH-1:0] expected_q            [$];
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // COVERAGE
@@ -82,29 +77,19 @@ module adn_common_cdc_fifo_tb;
     option.per_instance = 1;
 
     cp_in_reset: coverpoint data_in_arst_ni {
-      bins reset_asserted   = {1'b0};
-      bins reset_deasserted = {1'b1};
+      bins reset_asserted = {1'b0}; bins reset_deasserted = {1'b1};
     }
 
-    cp_in_valid: coverpoint data_in_valid_i {
-      bins not_valid = {1'b0};
-      bins is_valid  = {1'b1};
-    }
+    cp_in_valid: coverpoint data_in_valid_i {bins not_valid = {1'b0}; bins is_valid = {1'b1};}
 
-    cp_in_ready: coverpoint data_in_ready_o {
-      bins not_ready = {1'b0};
-      bins is_ready  = {1'b1};
-    }
+    cp_in_ready: coverpoint data_in_ready_o {bins not_ready = {1'b0}; bins is_ready = {1'b1};}
 
     cp_in_handshake: coverpoint (data_in_valid_i && data_in_ready_o) {
-      bins no_handshake = {1'b0};
-      bins handshake    = {1'b1};
+      bins no_handshake = {1'b0}; bins handshake = {1'b1};
     }
 
     cp_in_count: coverpoint data_in_count_o {
-      bins empty   = {0};
-      bins partial = {[1 : DEPTH - 1]};
-      bins full    = {DEPTH};
+      bins empty = {0}; bins partial = {[1 : DEPTH - 1]}; bins full = {DEPTH};
     }
 
     cp_overflow_attempt: coverpoint (data_in_valid_i && !data_in_ready_o) {
@@ -112,9 +97,9 @@ module adn_common_cdc_fifo_tb;
     }
 
     cross_in_valid_ready: cross cp_in_valid, cp_in_ready;
-    cross_in_count_ready: cross cp_in_count, cp_in_ready {
-      ignore_bins full_and_ready      = binsof(cp_in_count.full)    && binsof(cp_in_ready.is_ready);
-      ignore_bins empty_and_unready   = binsof(cp_in_count.empty)   && binsof(cp_in_ready.not_ready);
+    cross_in_count_ready: cross cp_in_count, cp_in_ready{
+      ignore_bins full_and_ready = binsof (cp_in_count.full) && binsof (cp_in_ready.is_ready);
+      ignore_bins empty_and_unready = binsof (cp_in_count.empty) && binsof (cp_in_ready.not_ready);
       ignore_bins partial_and_unready = binsof(cp_in_count.partial) && binsof(cp_in_ready.not_ready);
     }
   endgroup
@@ -123,29 +108,19 @@ module adn_common_cdc_fifo_tb;
     option.per_instance = 1;
 
     cp_out_reset: coverpoint data_out_arst_ni {
-      bins reset_asserted   = {1'b0};
-      bins reset_deasserted = {1'b1};
+      bins reset_asserted = {1'b0}; bins reset_deasserted = {1'b1};
     }
 
-    cp_out_valid: coverpoint data_out_valid_o {
-      bins not_valid = {1'b0};
-      bins is_valid  = {1'b1};
-    }
+    cp_out_valid: coverpoint data_out_valid_o {bins not_valid = {1'b0}; bins is_valid = {1'b1};}
 
-    cp_out_ready: coverpoint data_out_ready_i {
-      bins not_ready = {1'b0};
-      bins is_ready  = {1'b1};
-    }
+    cp_out_ready: coverpoint data_out_ready_i {bins not_ready = {1'b0}; bins is_ready = {1'b1};}
 
     cp_out_handshake: coverpoint (data_out_valid_o && data_out_ready_i) {
-      bins no_handshake = {1'b0};
-      bins handshake    = {1'b1};
+      bins no_handshake = {1'b0}; bins handshake = {1'b1};
     }
 
     cp_out_count: coverpoint data_out_count_o {
-      bins empty   = {0};
-      bins partial = {[1 : DEPTH - 1]};
-      bins full    = {DEPTH};
+      bins empty = {0}; bins partial = {[1 : DEPTH - 1]}; bins full = {DEPTH};
     }
 
     cp_underflow_attempt: coverpoint (!data_out_valid_o && data_out_ready_i) {
@@ -153,27 +128,27 @@ module adn_common_cdc_fifo_tb;
     }
 
     cross_out_valid_ready: cross cp_out_valid, cp_out_ready;
-    cross_out_count_valid: cross cp_out_count, cp_out_valid {
-      ignore_bins empty_and_valid     = binsof(cp_out_count.empty)   && binsof(cp_out_valid.is_valid);
-      ignore_bins full_and_invalid    = binsof(cp_out_count.full)    && binsof(cp_out_valid.not_valid);
+    cross_out_count_valid: cross cp_out_count, cp_out_valid{
+      ignore_bins empty_and_valid = binsof (cp_out_count.empty) && binsof (cp_out_valid.is_valid);
+      ignore_bins full_and_invalid = binsof (cp_out_count.full) && binsof (cp_out_valid.not_valid);
       ignore_bins partial_and_invalid = binsof(cp_out_count.partial) && binsof(cp_out_valid.not_valid);
     }
   endgroup
 
-  covergroup cdc_fifo_data_cov with function sample(logic [DATA_WIDTH-1:0] data_val);
+  covergroup cdc_fifo_data_cov with function sample (logic [DATA_WIDTH-1:0] data_val);
     option.per_instance = 1;
 
     cp_data_pattern: coverpoint data_val {
-      bins zeros   = {'0};
-      bins ones    = {'1};
-      bins alt_aa  = {8'hAA};
-      bins alt_55  = {8'h55};
-      bins others  = default;
+      bins zeros = {'0};
+      bins ones = {'1};
+      bins alt_aa = {8'hAA};
+      bins alt_55 = {8'h55};
+      bins others = default;
     }
   endgroup
 
-  cdc_fifo_in_cov   in_cov_inst   = new();
-  cdc_fifo_out_cov  out_cov_inst  = new();
+  cdc_fifo_in_cov   in_cov_inst = new();
+  cdc_fifo_out_cov  out_cov_inst = new();
   cdc_fifo_data_cov data_cov_inst = new();
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -205,7 +180,7 @@ module adn_common_cdc_fifo_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   // Independent free-running clock generators
-  initial forever #(WrClkPeriod / 2.0) data_in_clk_i  = ~data_in_clk_i;
+  initial forever #(WrClkPeriod / 2.0) data_in_clk_i = ~data_in_clk_i;
   initial forever #(RdClkPeriod / 2.0) data_out_clk_i = ~data_out_clk_i;
 
   // Scoreboard write capture
@@ -224,17 +199,19 @@ module adn_common_cdc_fifo_tb;
       if (expected_q.size() > 0) begin
         automatic logic [DATA_WIDTH-1:0] exp = expected_q.pop_front();
         if (data_out_o === exp) begin
-          note_case(1'b1);
+          `NOTE_CASE(1'b1)
           if (debug) begin
-            $display("[PASS] Read data match: exp=0x%02h got=0x%02h [%0t]", exp, data_out_o, $realtime);
+            $display("[PASS] Read data match: exp=0x%02h got=0x%02h [%0t]", exp, data_out_o,
+                     $realtime);
           end
         end else begin
-          $display("[FAIL] Read data mismatch: exp=0x%02h got=0x%02h [%0t]", exp, data_out_o, $realtime);
-          note_case(1'b0);
+          $display("[FAIL] Read data mismatch: exp=0x%02h got=0x%02h [%0t]", exp, data_out_o,
+                   $realtime);
+          `NOTE_CASE(1'b0)
         end
       end else begin
         $display("[FAIL] Unexpected read when scoreboard queue is empty [%0t]", $realtime);
-        note_case(1'b0);
+        `NOTE_CASE(1'b0)
       end
     end
   end
@@ -242,13 +219,13 @@ module adn_common_cdc_fifo_tb;
   // Structural protocol checks
   always @(posedge data_in_clk_i) begin
     if (data_in_arst_ni && (data_in_count_o == DEPTH)) begin
-      note_case(data_in_ready_o == 1'b0);
+      `NOTE_CASE(data_in_ready_o == 1'b0)
     end
   end
 
   always @(posedge data_out_clk_i) begin
     if (data_out_arst_ni && (data_out_count_o == '0)) begin
-      note_case(data_out_valid_o == 1'b0);
+      `NOTE_CASE(data_out_valid_o == 1'b0)
     end
   end
 
@@ -320,10 +297,10 @@ module adn_common_cdc_fifo_tb;
   // TC_001: Reset assertion and de-assertion verification
   task automatic tc_reset();
     apply_reset();
-    note_case(data_in_ready_o == 1'b1);
-    note_case(data_out_valid_o == 1'b0);
-    note_case(data_in_count_o == '0);
-    note_case(data_out_count_o == '0);
+    `NOTE_CASE(data_in_ready_o == 1'b1)
+    `NOTE_CASE(data_out_valid_o == 1'b0)
+    `NOTE_CASE(data_in_count_o == '0)
+    `NOTE_CASE(data_out_count_o == '0)
   endtask
 
   // TC_002: Single word write and read with cross-domain synchronization
@@ -336,14 +313,14 @@ module adn_common_cdc_fifo_tb;
       write_word(patterns[p]);
       repeat (SYNC_STAGES + 2) @(posedge data_out_clk_i);
 
-      note_case(data_out_valid_o == 1'b1);
+      `NOTE_CASE(data_out_valid_o == 1'b1)
       read_word(rd_data);
-      note_case(rd_data === patterns[p]);
+      `NOTE_CASE(rd_data === patterns[p])
 
       repeat (SYNC_STAGES + 2) @(posedge data_in_clk_i);
-      note_case(data_in_count_o == '0);
-      note_case(data_out_count_o == '0);
-      note_case(data_out_valid_o == 1'b0);
+      `NOTE_CASE(data_in_count_o == '0)
+      `NOTE_CASE(data_out_count_o == '0)
+      `NOTE_CASE(data_out_valid_o == 1'b0)
     end
   endtask
 
@@ -356,23 +333,23 @@ module adn_common_cdc_fifo_tb;
       write_word(i[DATA_WIDTH-1:0] + 8'h10);
     end
 
-    note_case(data_in_ready_o == 1'b0);
-    note_case(data_in_count_o == DEPTH);
+    `NOTE_CASE(data_in_ready_o == 1'b0)
+    `NOTE_CASE(data_in_count_o == DEPTH)
 
     repeat (SYNC_STAGES + 2) @(posedge data_out_clk_i);
-    note_case(data_out_count_o == DEPTH);
-    note_case(data_out_valid_o == 1'b1);
+    `NOTE_CASE(data_out_count_o == DEPTH)
+    `NOTE_CASE(data_out_valid_o == 1'b1)
 
     for (int i = 0; i < DEPTH; i++) begin
       read_word(rd_data);
     end
 
-    note_case(data_out_valid_o == 1'b0);
-    note_case(data_out_count_o == '0);
+    `NOTE_CASE(data_out_valid_o == 1'b0)
+    `NOTE_CASE(data_out_count_o == '0)
 
     repeat (SYNC_STAGES + 2) @(posedge data_in_clk_i);
-    note_case(data_in_ready_o == 1'b1);
-    note_case(data_in_count_o == '0);
+    `NOTE_CASE(data_in_ready_o == 1'b1)
+    `NOTE_CASE(data_in_count_o == '0)
   endtask
 
   // TC_004: Overflow protection: write attempt when full is ignored
@@ -384,28 +361,28 @@ module adn_common_cdc_fifo_tb;
       write_word(i[DATA_WIDTH-1:0] + 8'h20);
     end
 
-    note_case(data_in_ready_o == 1'b0);
-    try_write(8'hFF); // Attempt extra write while full
-    note_case(data_in_count_o == DEPTH);
+    `NOTE_CASE(data_in_ready_o == 1'b0)
+    try_write(8'hFF);  // Attempt extra write while full
+    `NOTE_CASE(data_in_count_o == DEPTH)
 
     repeat (SYNC_STAGES + 2) @(posedge data_out_clk_i);
     for (int i = 0; i < DEPTH; i++) begin
       read_word(rd_data);
-      note_case(rd_data === (i[DATA_WIDTH-1:0] + 8'h20));
+      `NOTE_CASE(rd_data === (i[DATA_WIDTH-1:0] + 8'h20))
     end
 
     repeat (SYNC_STAGES + 2) @(posedge data_out_clk_i);
-    note_case(data_out_valid_o == 1'b0);
+    `NOTE_CASE(data_out_valid_o == 1'b0)
   endtask
 
   // TC_005: Underflow protection: read attempt when empty produces no spurious data
   task automatic tc_underflow();
     apply_reset();
-    note_case(data_out_valid_o == 1'b0);
+    `NOTE_CASE(data_out_valid_o == 1'b0)
 
-    try_read(); // Attempt read while empty
-    note_case(data_out_count_o == '0);
-    note_case(data_out_valid_o == 1'b0);
+    try_read();  // Attempt read while empty
+    `NOTE_CASE(data_out_count_o == '0)
+    `NOTE_CASE(data_out_valid_o == 1'b0)
   endtask
 
   // TC_006: Asynchronous reset during active operation and clean recovery
@@ -426,16 +403,16 @@ module adn_common_cdc_fifo_tb;
     repeat (SYNC_STAGES + 2) @(posedge data_in_clk_i);
     repeat (SYNC_STAGES + 2) @(posedge data_out_clk_i);
 
-    note_case(data_in_count_o == '0);
-    note_case(data_out_count_o == '0);
-    note_case(data_out_valid_o == 1'b0);
-    note_case(data_in_ready_o == 1'b1);
+    `NOTE_CASE(data_in_count_o == '0)
+    `NOTE_CASE(data_out_count_o == '0)
+    `NOTE_CASE(data_out_valid_o == 1'b0)
+    `NOTE_CASE(data_in_ready_o == 1'b1)
 
     // Verify normal operation resumes cleanly
     write_word(8'h55);
     repeat (SYNC_STAGES + 2) @(posedge data_out_clk_i);
     read_word(rd_data);
-    note_case(rd_data === 8'h55);
+    `NOTE_CASE(rd_data === 8'h55)
   endtask
 
   // TC_007: Concurrent randomized streaming write and read traffic
@@ -462,9 +439,9 @@ module adn_common_cdc_fifo_tb;
 
     repeat (SYNC_STAGES + 2) @(posedge data_in_clk_i);
     repeat (SYNC_STAGES + 2) @(posedge data_out_clk_i);
-    note_case(data_in_count_o == '0);
-    note_case(data_out_count_o == '0);
-    note_case(data_out_valid_o == 1'b0);
+    `NOTE_CASE(data_in_count_o == '0)
+    `NOTE_CASE(data_out_count_o == '0)
+    `NOTE_CASE(data_out_valid_o == 1'b0)
   endtask
 
   // TC_008: Back-to-back maximum throughput continuous write and read stress
@@ -488,9 +465,9 @@ module adn_common_cdc_fifo_tb;
 
     repeat (SYNC_STAGES + 2) @(posedge data_in_clk_i);
     repeat (SYNC_STAGES + 2) @(posedge data_out_clk_i);
-    note_case(data_in_count_o == '0);
-    note_case(data_out_count_o == '0);
-    note_case(data_out_valid_o == 1'b0);
+    `NOTE_CASE(data_in_count_o == '0)
+    `NOTE_CASE(data_out_count_o == '0)
+    `NOTE_CASE(data_out_valid_o == 1'b0)
   endtask
 
   // TC_009: Boundary conditions: simultaneous operations at full and empty
@@ -519,12 +496,12 @@ module adn_common_cdc_fifo_tb;
       read_word(val);
       write_word(8'hE2);
     join
-    note_case(val === 8'hE2);
+    `NOTE_CASE(val === 8'hE2)
 
     repeat (SYNC_STAGES + 2) @(posedge data_in_clk_i);
     repeat (SYNC_STAGES + 2) @(posedge data_out_clk_i);
-    note_case(data_in_count_o == '0);
-    note_case(data_out_count_o == '0);
+    `NOTE_CASE(data_in_count_o == '0)
+    `NOTE_CASE(data_out_count_o == '0)
   endtask
 
   // Runs all test cases in sequence
@@ -544,22 +521,22 @@ module adn_common_cdc_fifo_tb;
   // PROCEDURALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  initial begin // main initial
+  initial begin  // main initial
     automatic int iterations;
     iterations = (test_count > 0) ? test_count : 1;
 
     for (int iter = 0; iter < iterations; iter++) begin
       case (test_name)
-        "TC_001", "TC_RST_01":          tc_reset();
-        "TC_002", "TC_RD_01", "TC_WR_01": tc_single_transfer();
-        "TC_003", "TC_FULL_01", "TC_EMPTY_01": tc_burst_fill_drain();
-        "TC_004", "TC_WR_02":          tc_overflow();
-        "TC_005", "TC_RD_02":          tc_underflow();
-        "TC_006", "TC_RST_02", "TC_RST_03": tc_mid_transfer_reset();
+        "TC_001", "TC_RST_01":                           tc_reset();
+        "TC_002", "TC_RD_01", "TC_WR_01":                tc_single_transfer();
+        "TC_003", "TC_FULL_01", "TC_EMPTY_01":           tc_burst_fill_drain();
+        "TC_004", "TC_WR_02":                            tc_overflow();
+        "TC_005", "TC_RD_02":                            tc_underflow();
+        "TC_006", "TC_RST_02", "TC_RST_03":              tc_mid_transfer_reset();
         "TC_007", "TC_CDC_01", "TC_CDC_02", "TC_STR_02": tc_concurrent_random();
-        "TC_008", "TC_STR_01":          tc_stress_back_to_back();
-        "TC_009", "TC_ROB_01", "TC_ROB_02": tc_corner_cases();
-        "TC_ALL", "all", "default":     run_all();
+        "TC_008", "TC_STR_01":                           tc_stress_back_to_back();
+        "TC_009", "TC_ROB_01", "TC_ROB_02":              tc_corner_cases();
+        "TC_ALL", "all", "default":                      run_all();
         default: begin
           $display("Unrecognized test name '%s', running TC_ALL", test_name);
           run_all();

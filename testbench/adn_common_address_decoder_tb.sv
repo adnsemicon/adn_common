@@ -25,12 +25,7 @@ See LICENSE file in the project root for full license information
 
 module adn_common_address_decoder_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  // bring in the testbench essentials functions and macros
-  `include "vip/adn_common_tb_headers.sv"
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
@@ -143,7 +138,7 @@ module adn_common_address_decoder_tb;
           "\033[1;31mError: slave_index_o mismatch for addr 0x%03h. Expected: %0d, Got: %0d\033[0m",
           addr_i, expected_index, slave_index_o);
     end
-    note_case(OK);
+    `NOTE_CASE(OK)
 
   endtask
 

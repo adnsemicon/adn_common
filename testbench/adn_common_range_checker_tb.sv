@@ -26,13 +26,7 @@ See LICENSE file in the project root for full license information
 
 module adn_common_range_checker_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // Pulls in the shared testbench infrastructure (test_name, test_count, debug,
-  // note_case(), and other common plusarg-driven helpers used by all ADN testbenches).
-
-  `include "vip/adn_common_tb_headers.sv"  // shared TB utilities / plusarg parsing
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
@@ -46,8 +40,8 @@ module adn_common_range_checker_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // Testbench-side signals that drive/observe the DUT ports.
 
-  logic [WIDTH-1:0] min_i;    // inclusive lower bound driven into the DUT
-  logic [WIDTH-1:0] max_i;    // exclusive upper bound driven into the DUT
+  logic [WIDTH-1:0] min_i;  // inclusive lower bound driven into the DUT
+  logic [WIDTH-1:0] max_i;  // exclusive upper bound driven into the DUT
   logic [WIDTH-1:0] value_i;  // value under test driven into the DUT
   logic             match_o;  // DUT output: 1 if value_i falls within [min_i, max_i)
 
@@ -79,13 +73,11 @@ module adn_common_range_checker_tb;
   endfunction
 
   // Drives one stimulus vector into the DUT, compares against the reference
-  // model, logs a pass/fail, and records the result via note_case().
-  task automatic check_range(input logic [WIDTH-1:0] min_value,
-                             input logic [WIDTH-1:0] max_value,
-                             input logic [WIDTH-1:0] value,
-                             input string label);
+  // model, logs a pass/fail, and records the result via `NOTE_CASE().
+  task automatic check_range(input logic [WIDTH-1:0] min_value, input logic [WIDTH-1:0] max_value,
+                             input logic [WIDTH-1:0] value, input string label);
     logic expected;  // reference-model expected result
-    bit   pass;      // actual-vs-expected comparison result
+    bit   pass;  // actual-vs-expected comparison result
 
     // Drive DUT inputs for this vector
     min_i   = min_value;
@@ -96,26 +88,29 @@ module adn_common_range_checker_tb;
     // Compare DUT output against the reference model
     expected = expected_match(min_value, max_value, value);
     pass     = (match_o === expected);
-    note_case(pass);  // tally this check into the overall pass/fail count
+    `NOTE_CASE(pass)  // tally this check into the overall pass/fail count
 
     // Only print on failure, unless debug mode is enabled
     if (debug || !pass) begin
-      $display("[%s][%s] %s: min=0x%0h max=0x%0h value=0x%0h expected=%0b actual=%0b", pass ? "PASS" : "FAIL", test_name, label, min_value, max_value, value, expected, match_o);
+      $display("[%s][%s] %s: min=0x%0h max=0x%0h value=0x%0h expected=%0b actual=%0b",
+               pass ? "PASS" : "FAIL", test_name, label, min_value, max_value, value, expected,
+               match_o);
     end
   endtask
 
   // Runs a batch of randomized min/max/value combinations through
   // check_range() to stress the DUT against the reference model.
   task automatic run_random_tests(input int count);
-    logic [WIDTH-1:0] random_min;    // randomized lower bound
-    logic [WIDTH-1:0] random_max;    // randomized upper bound
+    logic [WIDTH-1:0] random_min;  // randomized lower bound
+    logic [WIDTH-1:0] random_max;  // randomized upper bound
     logic [WIDTH-1:0] random_value;  // randomized value under test
 
     repeat (count) begin
       random_min   = $urandom;  // draw random min
       random_max   = $urandom;  // draw random max
       random_value = $urandom;  // draw random value
-      check_range(random_min, random_max, random_value, "random reference-model check");  // check against golden model
+      check_range(random_min, random_max, random_value,
+                  "random reference-model check");  // check against golden model
     end
   endtask
 
@@ -140,33 +135,42 @@ module adn_common_range_checker_tb;
 
       // TC_002: exercise the exclusive-upper-bound behavior.
       "TC_002": begin
-        check_range(8'h20, 8'h40, 8'h3f, "value immediately below maximum");  // last value that should match
-        check_range(8'h20, 8'h40, 8'h40, "value equals exclusive maximum");   // boundary itself should NOT match
+        check_range(8'h20, 8'h40, 8'h3f,
+                    "value immediately below maximum");  // last value that should match
+        check_range(8'h20, 8'h40, 8'h40,
+                    "value equals exclusive maximum");  // boundary itself should NOT match
       end
 
       // TC_003: values that fall outside the valid range should never match.
       "TC_003": begin
-        check_range(8'h20, 8'h40, 8'h1f, "value immediately below minimum");  // just under the lower bound
-        check_range(8'h20, 8'h40, 8'h80, "value above maximum");              // well past the upper bound
+        check_range(8'h20, 8'h40, 8'h1f,
+                    "value immediately below minimum");  // just under the lower bound
+        check_range(8'h20, 8'h40, 8'h80, "value above maximum");  // well past the upper bound
       end
 
       // TC_004: values comfortably inside the valid range should match.
       "TC_004": begin
-        check_range(8'h20, 8'h40, 8'h21, "value immediately above minimum");  // just above lower bound
-        check_range(8'h20, 8'h40, 8'h30, "value in range midpoint");          // interior value
+        check_range(8'h20, 8'h40, 8'h21,
+                    "value immediately above minimum");  // just above lower bound
+        check_range(8'h20, 8'h40, 8'h30, "value in range midpoint");  // interior value
       end
 
       // TC_005: degenerate/invalid range configurations should never match.
       "TC_005": begin
-        check_range(8'h20, 8'h20, 8'h20, "empty range rejects its boundary");  // min == max => empty range
-        check_range(8'h40, 8'h20, 8'h30, "reversed range rejects middle value");  // min > max => invalid range
+        check_range(8'h20, 8'h20, 8'h20,
+                    "empty range rejects its boundary");  // min == max => empty range
+        check_range(8'h40, 8'h20, 8'h30,
+                    "reversed range rejects middle value");  // min > max => invalid range
       end
 
       // TC_006: exercise the extremes of the representable value space.
       "TC_006": begin
-        check_range(8'h00, 8'h01, 8'h00, "lowest representable value in range");     // smallest possible range
-        check_range(8'h00, 8'hff, 8'hfe, "largest value below maximum in range");    // near full-width max
-        check_range(8'h00, 8'hff, 8'hff, "maximum remains exclusive");               // full-width upper bound excluded
+        check_range(8'h00, 8'h01, 8'h00,
+                    "lowest representable value in range");  // smallest possible range
+        check_range(8'h00, 8'hff, 8'hfe,
+                    "largest value below maximum in range");  // near full-width max
+        check_range(8'h00, 8'hff, 8'hff,
+                    "maximum remains exclusive");  // full-width upper bound excluded
       end
 
       // TC_007: randomized regression against the reference model.
@@ -193,7 +197,7 @@ module adn_common_range_checker_tb;
       // matching the default case above (guards against typos in test_name).
       default: begin
         $display("[FAIL] Unknown test case '%s'", test_name);
-        note_case(1'b0);  // record as a failing test
+        `NOTE_CASE(1'b0)  // record as a failing test
       end
     endcase
 

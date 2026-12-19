@@ -23,12 +23,7 @@ See LICENSE file in the project root for full license information
 
 module adn_common_rotating_xbar_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  // bring in the testbench essentials functions and macros
-  `include "vip/adn_common_tb_headers.sv"
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
@@ -113,13 +108,13 @@ module adn_common_rotating_xbar_tb;
 
         // Check: Compare DUT output against Golden Reference
         if (out_data === expected_data) begin
-          note_case(1);
+          `NOTE_CASE(1)
           if (debug) begin
             $display("[%s] [PASS] Match at rot=%0d | Got: %p [%0t]", test_name, rotation_index,
                      out_data, $realtime);
           end
         end else begin
-          note_case(0);
+          `NOTE_CASE(0)
           $display("[%s] [FAIL] Mismatch at rot=%0d! Got: %p, Expected: %p [%0t]", test_name,
                    rotation_index, out_data, expected_data, $realtime);
         end

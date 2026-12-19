@@ -20,12 +20,7 @@ See LICENSE file in the project root for full license information
 
 module adn_common_hs_combiner_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  // bring in the testbench essentials functions and macros
-  `include "vip/adn_common_tb_headers.sv"
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SIGNALS
@@ -67,8 +62,8 @@ module adn_common_hs_combiner_tb;
       #1step;
       cg.sample();
       res = &valid_i & &ready_i;
-      foreach (valid_o[i]) note_case(valid_o[i] == res);
-      foreach (ready_o[i]) note_case(ready_o[i] == res);
+      foreach (valid_o[i]) `NOTE_CASE(valid_o[i] == res)
+      foreach (ready_o[i]) `NOTE_CASE(ready_o[i] == res)
     end
 
     $finish;

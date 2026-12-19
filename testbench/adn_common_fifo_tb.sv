@@ -29,12 +29,7 @@ See LICENSE file in the project root for full license information
 
 module adn_common_fifo_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  // bring in the testbench essentials functions and macros
-  `include "vip/adn_common_tb_headers.sv"
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
@@ -193,8 +188,8 @@ module adn_common_fifo_tb;
     fifo_read();
     fifo_read();
 
-    if (error_count == error_before) note_case(1'b1);
-    else note_case(1'b0);
+    if (error_count == error_before) `NOTE_CASE(1'b1)
+    else `NOTE_CASE(1'b0)
   endtask
 
   //TC_002: Full flag assertion when FIFO is filled 
@@ -210,8 +205,8 @@ module adn_common_fifo_tb;
     assert (full_o)
     else tb_error("FIFO DID NOT BECOME FULL");
 
-    if (error_count == error_before) note_case(1'b1);
-    else note_case(1'b0);
+    if (error_count == error_before) `NOTE_CASE(1'b1)
+    else `NOTE_CASE(1'b0)
   endtask
   //TC_003: Empty flag assertion when FIFO is drained  
   task automatic empty_test();
@@ -226,8 +221,8 @@ module adn_common_fifo_tb;
     assert (empty_o)
     else tb_error("FIFO DID NOT BECOME EMPTY");
 
-    if (error_count == error_before) note_case(1'b1);
-    else note_case(1'b0);
+    if (error_count == error_before) `NOTE_CASE(1'b1)
+    else `NOTE_CASE(1'b0)
   endtask
 
   //TC_004: Simultaneous read/write operation  
@@ -252,8 +247,8 @@ module adn_common_fifo_tb;
     if (valid_o) model_read();
     fifo_read();
 
-    if (error_count == error_before) note_case(1'b1);
-    else note_case(1'b0);
+    if (error_count == error_before) `NOTE_CASE(1'b1)
+    else `NOTE_CASE(1'b0)
   endtask
 
   //TC_005: Randomized traffic stress test
@@ -292,8 +287,8 @@ module adn_common_fifo_tb;
       rd_en_i = 1'b0;
     end
 
-    if (error_count == error_before) note_case(1'b1);
-    else note_case(1'b0);
+    if (error_count == error_before) `NOTE_CASE(1'b1)
+    else `NOTE_CASE(1'b0)
   endtask
 
   //TC_006: Overflow handling when writing to a full FIFO
@@ -331,8 +326,8 @@ module adn_common_fifo_tb;
 
     if (!empty_o) tb_error("FIFO NOT EMPTY AFTER DRAIN");
 
-    if (error_count == error_before) note_case(1'b1);
-    else note_case(1'b0);
+    if (error_count == error_before) `NOTE_CASE(1'b1)
+    else `NOTE_CASE(1'b0)
   endtask
 
   //TC_007: Data integrity across multiple write/read cycles
@@ -345,8 +340,8 @@ module adn_common_fifo_tb;
     for (i = 0; i < DEPTH; i++) fifo_write($urandom);
     for (i = 0; i < DEPTH; i++) fifo_read();
 
-    if (error_count == error_before) note_case(1'b1);
-    else note_case(1'b0);
+    if (error_count == error_before) `NOTE_CASE(1'b1)
+    else `NOTE_CASE(1'b0)
   endtask
 
   //TC_008: Underflow handling on an empty FIFO
@@ -371,8 +366,8 @@ module adn_common_fifo_tb;
     assert (!valid_o)
     else tb_error("VALID ASSERTED DURING UNDERFLOW");
 
-    if (error_count == error_before) note_case(1'b1);
-    else note_case(1'b0);
+    if (error_count == error_before) `NOTE_CASE(1'b1)
+    else `NOTE_CASE(1'b0)
   endtask
 
   //TC_009: Reset during active operation
@@ -410,8 +405,8 @@ module adn_common_fifo_tb;
     assert (!valid_o)
     else tb_error("FIFO valid asserted after reset during operation");
 
-    if (error_count == error_before) note_case(1'b1);
-    else note_case(1'b0);
+    if (error_count == error_before) `NOTE_CASE(1'b1)
+    else `NOTE_CASE(1'b0)
   endtask
 
   //TC_010: Simultaneous read/write on an empty FIFO
@@ -443,8 +438,8 @@ module adn_common_fifo_tb;
     // FIFO should now contain the written data
     fifo_read();
 
-    if (error_count == error_before) note_case(1'b1);
-    else note_case(1'b0);
+    if (error_count == error_before) `NOTE_CASE(1'b1)
+    else `NOTE_CASE(1'b0)
   endtask
   //TC_011: Simultaneous read/write on a full FIFO
   task automatic simultaneous_full_test();
@@ -487,8 +482,8 @@ module adn_common_fifo_tb;
     assert (empty_o)
     else tb_error("FIFO not empty");
 
-    if (error_count == error_before) note_case(1'b1);
-    else note_case(1'b0);
+    if (error_count == error_before) `NOTE_CASE(1'b1)
+    else `NOTE_CASE(1'b0)
   endtask
 
   //////////////////////////////////////////////////////////////////////////////////////////////////

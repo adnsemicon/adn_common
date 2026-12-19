@@ -22,12 +22,7 @@ See LICENSE file in the project root for full license information
 
 module adn_common_pmi_mem_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  // bring in the testbench essentials functions and macros
-  `include "vip/adn_common_tb_headers.sv"
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
@@ -130,14 +125,26 @@ module adn_common_pmi_mem_tb;
     vif.mwrite('h01020308, 'h0000000000000000, 'b11111111, rresp);
     vif.mwrite('h01020310, 'h0000000000000000, 'b11111111, rresp);
     vif.mwrite('h01020318, 'h0000000000000000, 'b11111111, rresp);
-    vif.mwrite('h01020300, 'hF0E20123, 'b0101, rresp); note_case(rresp === '0);
-    vif.mwrite('h01020308, 'h4567F0E2, 'b1010, rresp); note_case(rresp === '0);
-    vif.mwrite('h01020310, 'hF0E289AB, 'b0101, rresp); note_case(rresp === '0);
-    vif.mwrite('h01020318, 'hCDEFF0E2, 'b1010, rresp); note_case(rresp === '0);
-    vif.mread('h01020300, rdata, rresp); note_case(rdata === 'h0000000000E20023); note_case(rresp === '0);
-    vif.mread('h01020308, rdata, rresp); note_case(rdata === 'h000000004500F000); note_case(rresp === '0);
-    vif.mread('h01020310, rdata, rresp); note_case(rdata === 'h0000000000E200AB); note_case(rresp === '0);
-    vif.mread('h01020318, rdata, rresp); note_case(rdata === 'h00000000CD00F000); note_case(rresp === '0);
+    vif.mwrite('h01020300, 'hF0E20123, 'b0101, rresp);
+    `NOTE_CASE(rresp === '0)
+    vif.mwrite('h01020308, 'h4567F0E2, 'b1010, rresp);
+    `NOTE_CASE(rresp === '0)
+    vif.mwrite('h01020310, 'hF0E289AB, 'b0101, rresp);
+    `NOTE_CASE(rresp === '0)
+    vif.mwrite('h01020318, 'hCDEFF0E2, 'b1010, rresp);
+    `NOTE_CASE(rresp === '0)
+    vif.mread('h01020300, rdata, rresp);
+    `NOTE_CASE(rdata === 'h0000000000E20023)
+    `NOTE_CASE(rresp === '0)
+    vif.mread('h01020308, rdata, rresp);
+    `NOTE_CASE(rdata === 'h000000004500F000)
+    `NOTE_CASE(rresp === '0)
+    vif.mread('h01020310, rdata, rresp);
+    `NOTE_CASE(rdata === 'h0000000000E200AB)
+    `NOTE_CASE(rresp === '0)
+    vif.mread('h01020318, rdata, rresp);
+    `NOTE_CASE(rdata === 'h00000000CD00F000)
+    `NOTE_CASE(rresp === '0)
 
     #100ns;
 

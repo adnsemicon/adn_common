@@ -26,12 +26,7 @@ See LICENSE file in the project root for full license information
 
 module adn_common_dual_port_ram_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  // bring in the testbench essentials functions and macros
-  `include "vip/adn_common_tb_headers.sv"
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
@@ -186,7 +181,7 @@ module adn_common_dual_port_ram_tb;
     logic [DATA_WIDTH-1:0] got;
     read_mem(addr, got);
     if (got === expected) begin
-      note_case(1'b1);
+      `NOTE_CASE(1'b1)
       if (debug) begin
         $display("[PASS] %s: addr=0x%0h exp=0x%08h got=0x%08h [%0t]", tag, addr, expected, got,
                  $realtime);
@@ -194,7 +189,7 @@ module adn_common_dual_port_ram_tb;
     end else begin
       $display("[FAIL] %s: addr=0x%0h exp=0x%08h got=0x%08h [%0t]", tag, addr, expected, got,
                $realtime);
-      note_case(1'b0);
+      `NOTE_CASE(1'b0)
     end
   endtask
 
@@ -242,10 +237,10 @@ module adn_common_dual_port_ram_tb;
     read_mem(8'h42, readback);
     if (readback === initial_val) begin
       $display("[PASS] TC_002: write blocked when wr_en=0 [%0t]", $realtime);
-      note_case(1'b1);
+      `NOTE_CASE(1'b1)
     end else begin
       $display("[FAIL] TC_002: memory changed when wr_en=0! got=0x%08h [%0t]", readback, $realtime);
-      note_case(1'b0);
+      `NOTE_CASE(1'b0)
     end
 
     // Now write with wr_en_i enabled (1)
@@ -280,10 +275,10 @@ module adn_common_dual_port_ram_tb;
     // Verify read from A0 was stable and unaffected
     if (got_rd === 32'h11112222) begin
       $display("[PASS] TC_003: simultaneous read from diff addr unaffected [%0t]", $realtime);
-      note_case(1'b1);
+      `NOTE_CASE(1'b1)
     end else begin
       $display("[FAIL] TC_003: simultaneous read corrupted: got=0x%08h [%0t]", got_rd, $realtime);
-      note_case(1'b0);
+      `NOTE_CASE(1'b0)
     end
 
     // Verify B0 received the newly written value
@@ -316,10 +311,10 @@ module adn_common_dual_port_ram_tb;
     // Memory output reflects written data
     if (got_rd === 32'hBBBB1111) begin
       $display("[PASS] TC_004: same address read reflects write on posedge [%0t]", $realtime);
-      note_case(1'b1);
+      `NOTE_CASE(1'b1)
     end else begin
       $display("[FAIL] TC_004: same address read mismatch: got=0x%08h [%0t]", got_rd, $realtime);
-      note_case(1'b0);
+      `NOTE_CASE(1'b0)
     end
 
     check_read(8'h77, 32'hBBBB1111, "TC_004 Readback verification");

@@ -27,12 +27,7 @@ See LICENSE file in the project root for full license information
 
 module adn_common_pipeline_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  // bring in the testbench essentials functions and macros
-  `include "vip/adn_common_tb_headers.sv"
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
@@ -139,7 +134,7 @@ module adn_common_pipeline_tb;
                expected_data, data_out_valid_o);
     end
 
-    note_case(result);
+    `NOTE_CASE(result)
 
   endtask
 
@@ -159,7 +154,7 @@ module adn_common_pipeline_tb;
                data_in_ready_o, expected_ready, data_out_valid_o, expected_valid);
     end
 
-    note_case(result);
+    `NOTE_CASE(result)
 
   endtask
 
@@ -238,7 +233,7 @@ module adn_common_pipeline_tb;
       $display("PASS: %-30s transfers=5", "TEST 2: BACK-TO-BACK");
     end
 
-    note_case(result);
+    `NOTE_CASE(result)
 
   endtask
 
@@ -288,7 +283,7 @@ module adn_common_pipeline_tb;
                data_out_o, 32'hCAFEBABE, data_out_valid_o);
     end
 
-    note_case(result);
+    `NOTE_CASE(result)
 
     // Verify output remains stable while stalled.
     result = 1'b1;
@@ -307,7 +302,7 @@ module adn_common_pipeline_tb;
       $display("PASS: %-30s output stable during stall", "TEST 3: DATA STABILITY");
     end
 
-    note_case(result);
+    `NOTE_CASE(result)
 
     // Release downstream.
     data_out_ready_i <= 1'b1;
@@ -428,7 +423,7 @@ module adn_common_pipeline_tb;
       $display("PASS: %-30s random traffic verified", "TEST 4: RANDOM TRAFFIC");
     end
 
-    note_case(result);
+    `NOTE_CASE(result)
 
   endtask
 

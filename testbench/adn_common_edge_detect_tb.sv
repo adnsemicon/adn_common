@@ -33,12 +33,7 @@ See LICENSE file in the project root for full license information
 
 module adn_common_edge_detect_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  // bring in the testbench essentials functions and macros
-  `include "vip/adn_common_tb_headers.sv"
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
@@ -155,14 +150,14 @@ module adn_common_edge_detect_tb;
 
   `define CHECK_PULSE(__REF__, __SIG__, __EDGE__)                             \
     if (``__REF__`` === ``__SIG__``) begin                                    \
-      note_case(1);                                                           \
+      `NOTE_CASE(1)                                                           \
       if (debug) begin                                                        \
         $display(                                                             \
           `"``__EDGE__`` EDGE DETECTED: %b -> %b, ``__SIG__`` = %b [%0t]`",   \
             ref_sig_old, ref_sig_new, ``__SIG__``, $realtime);                \
       end                                                                     \
     end else begin                                                            \
-      note_case(0);                                                           \
+      `NOTE_CASE(0)                                                           \
       $display(                                                               \
         `"``__EDGE__`` EDGE NOT DETECTED: %b -> %b, ``__SIG__`` = %b [%0t]`", \
         ref_sig_old, ref_sig_new, ``__SIG__``, $realtime);                    \

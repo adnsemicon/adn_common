@@ -31,12 +31,7 @@ See LICENSE file in the project root for full license information
 
 module adn_common_pmi_width_converter_top_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  // bring in the testbench essentials functions and macros
-  `include "vip/adn_common_tb_headers.sv"
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
@@ -225,7 +220,7 @@ module adn_common_pmi_width_converter_top_tb;
   // METHODS
   //////////////////////////////////////////////////////////////////////////////////////////////////
   task automatic check_result(input string check_name, input bit pass);
-    note_case(pass);
+    `NOTE_CASE(pass)
     if (!pass) $display("FAIL [%s] time=%0t", check_name, $time);
   endtask
 
@@ -433,7 +428,7 @@ module adn_common_pmi_width_converter_top_tb;
     check_result("TC_007 mgnt clears after reset", dn_m_mgnt === 1'b0);
     check_down_write(32'h0000_0510, 64'hCAFE_CAFE_F00D_F00D, 8'hFF);
   endtask
-  
+
   task automatic check_reset_mid_read();
     @(negedge clk);
     dn_s_maddr = 32'h0000_0B00;

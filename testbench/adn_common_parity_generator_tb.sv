@@ -27,11 +27,7 @@ See LICENSE file in the project root for full license information
 
 module adn_common_parity_generator_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  `include "vip/adn_common_tb_headers.sv"
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
@@ -129,7 +125,7 @@ module adn_common_parity_generator_tb;
       end
     end
 
-    note_case(test_pass);
+    `NOTE_CASE(test_pass)
   endtask
 
   // TC_002: ODD PARITY
@@ -181,7 +177,7 @@ module adn_common_parity_generator_tb;
       end
     end
 
-    note_case(test_pass);
+    `NOTE_CASE(test_pass)
   endtask
 
   // TC_003: BOUNDARY NUM_BITS
@@ -217,7 +213,7 @@ module adn_common_parity_generator_tb;
       end
     end
 
-    note_case(test_pass);
+    `NOTE_CASE(test_pass)
   endtask
 
   // TC_004: DIFFERENT NUM_BITS
@@ -250,7 +246,7 @@ module adn_common_parity_generator_tb;
       end
     end
 
-    note_case(test_pass);
+    `NOTE_CASE(test_pass)
   endtask
 
   // TC_005: CORNER DATA PATTERNS
@@ -287,7 +283,7 @@ module adn_common_parity_generator_tb;
       end
     end
 
-    note_case(test_pass);
+    `NOTE_CASE(test_pass)
   endtask
 
   // TC_006: UPPER BITS MUST BE IGNORED
@@ -327,7 +323,7 @@ module adn_common_parity_generator_tb;
       end
     end
 
-    note_case(test_pass);
+    `NOTE_CASE(test_pass)
   endtask
 
   // TC_007: RANDOMIZED STRESS TEST
@@ -370,7 +366,7 @@ module adn_common_parity_generator_tb;
       end
     end
 
-    note_case(test_pass);
+    `NOTE_CASE(test_pass)
   endtask
 
   // TC_008: ZERO NUM_BITS
@@ -412,7 +408,7 @@ module adn_common_parity_generator_tb;
       end
     end
 
-    note_case(test_pass);
+    `NOTE_CASE(test_pass)
   endtask
 
   //////////////////////////////////////////////////////////////////////////////////////////////////

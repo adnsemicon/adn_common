@@ -24,11 +24,7 @@ See LICENSE file in the project root for full license information
 
 module adn_common_ring_counter_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  `include "vip/adn_common_tb_headers.sv"
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
@@ -120,19 +116,19 @@ module adn_common_ring_counter_tb;
 
         // Check 1: One-hot Assertion
         if ($onehot(data)) begin
-          note_case(1);
+          `NOTE_CASE(1)
         end else begin
-          note_case(0);
+          `NOTE_CASE(0)
           $display("[%s] [FAIL] One-hot property violated! data = %b [%0t]", test_name, data,
                    $realtime);
         end
 
         // Check 2: Match against Golden Reference
         if (data === expected_data) begin
-          note_case(1);
+          `NOTE_CASE(1)
           if (debug) $display("[%s] [PASS] Match: %b [%0t]", test_name, data, $realtime);
         end else begin
-          note_case(0);
+          `NOTE_CASE(0)
           $display("[%s] [FAIL] Value Mismatch! Got: %b, Expected: %b [%0t]", test_name, data,
                    expected_data, $realtime);
         end

@@ -38,12 +38,7 @@ See LICENSE file in the project root for full license information
 
 module adn_common_pipeline_join_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  // bring in the testbench essentials functions and macros
-  `include "vip/adn_common_tb_headers.sv"
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
@@ -332,49 +327,49 @@ module adn_common_pipeline_join_tb;
             // Check 1: data_in_primary_ready_o
             // -----------------------------------------------------------
             if (data_in_primary_ready !== exp_primary_ready) begin
-              note_case(0);
+              `NOTE_CASE(0)
               $display(
                   "[%s] FAIL [%0t] data_in_primary_ready_o mismatch: exp=%b got=%b (is_full=%b out_rdy=%b clear=%b)",
                   test_name, $realtime, exp_primary_ready, data_in_primary_ready, ref_is_full,
                   data_out_ready, clear);
             end else begin
-              note_case(1);
+              `NOTE_CASE(1)
             end
 
             // -----------------------------------------------------------
             // Check 2: data_in_secondary_ready_o (priority-gated signal)
             // -----------------------------------------------------------
             if (data_in_secondary_ready !== exp_secondary_ready) begin
-              note_case(0);
+              `NOTE_CASE(0)
               $display(
                   "[%s] FAIL [%0t] data_in_secondary_ready_o mismatch: exp=%b got=%b (pri_vld=%b)",
                   test_name, $realtime, exp_secondary_ready, data_in_secondary_ready,
                   data_in_primary_valid);
             end else begin
-              note_case(1);
+              `NOTE_CASE(1)
             end
 
             // -----------------------------------------------------------
             // Check 3: data_out_valid_o
             // -----------------------------------------------------------
             if (data_out_valid !== exp_out_valid) begin
-              note_case(0);
+              `NOTE_CASE(0)
               $display(
                   "[%s] FAIL [%0t] data_out_valid_o mismatch: exp=%b got=%b (is_full=%b clear=%b)",
                   test_name, $realtime, exp_out_valid, data_out_valid, ref_is_full, clear);
             end else begin
-              note_case(1);
+              `NOTE_CASE(1)
             end
 
             // -----------------------------------------------------------
             // Check 4: data_out_o integrity while valid
             // -----------------------------------------------------------
             if (exp_out_valid && (data_out !== exp_data)) begin
-              note_case(0);
+              `NOTE_CASE(0)
               $display("[%s] FAIL [%0t] data_out_o mismatch: exp=%0h got=%0h", test_name,
                        $realtime, exp_data, data_out);
             end else if (exp_out_valid) begin
-              note_case(1);
+              `NOTE_CASE(1)
             end
 
             // -----------------------------------------------------------

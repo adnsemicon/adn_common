@@ -29,12 +29,7 @@ See LICENSE file in the project root for full license information
 
 module adn_common_priority_encoder_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  // bring in the testbench essentials functions and macros
-  `include "vip/adn_common_tb_headers.sv"
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
@@ -120,7 +115,7 @@ module adn_common_priority_encoder_tb;
     end
 
     // Update the global pass/fail counter.
-    note_case(result);
+    `NOTE_CASE(result)
 
   endtask
 

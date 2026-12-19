@@ -22,12 +22,7 @@ See LICENSE file in the project root for full license information
 
 module adn_common_fixed_priority_arbiter_tb;
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // IMPORTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-
-  // bring in the testbench essentials functions and macros
-  `include "vip/adn_common_tb_headers.sv"
+  `TESTBENCH_SETUP
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // LOCALPARAMS
@@ -118,12 +113,12 @@ module adn_common_fixed_priority_arbiter_tb;
     if (pass) begin
       $display("[PASS][%0t] %-40s exp=%0b act=%0b req=%0b allow=%0b", $realtime, label, exp_gnt,
                gnt, r, allow_v);
-      note_case(1'b1);
+      `NOTE_CASE(1'b1)
     end else begin
       $display("[FAIL][%0t] %-40s exp=%0b act=%0b req=%0b allow=%0b", $realtime, label, exp_gnt,
                gnt, r, allow_v);
       failed_labels.push_back(label);
-      note_case(1'b0);
+      `NOTE_CASE(1'b0)
     end
   endtask
 
