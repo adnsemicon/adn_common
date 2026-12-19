@@ -89,9 +89,9 @@ module adn_common_pmi_mem #(
   ) u_mem (
       .clk_i    (clk_i),
       .wr_en_i  (do_write),
-      .wr_addr_i(req_i.maddr[ADDR_WIDTH:DROP_BITS]),
+      .wr_addr_i(req_i.maddr[ADDR_WIDTH-1:DROP_BITS]),
       .wr_data_i(wdata),
-      .rd_addr_i(req_i.maddr[ADDR_WIDTH:DROP_BITS]),
+      .rd_addr_i(req_i.maddr[ADDR_WIDTH-1:DROP_BITS]),
       .rd_data_o(rdata)
   );
 
