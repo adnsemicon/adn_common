@@ -54,7 +54,7 @@ This Repo is a collection of common modules used in ADN designs. The modules are
 [`adn_common_pmi/assign.svh`](document/include/adn_common_pmi/assign.md)
 [`adn_common_pmi/typedef.svh`](document/include/adn_common_pmi/typedef.md)
 [`adn_common_synth_directives.svh`](document/include/adn_common_synth_directives.md)
-[`vip/adn_common_tb_headers.sv`](document/include/vip/adn_common_tb_headers.md)
+[`document/include/vip/adn_common_tb_headers.md)
 
 
 ---
