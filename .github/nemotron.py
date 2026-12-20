@@ -159,6 +159,7 @@ class NvidiaClient:
 		limiter: RateLimiter,
 		max_retries: int,
 		timeout: float,
+		thinking: bool = False,
 	) -> None:
 		self.api_key = api_key
 		self.model = model
@@ -166,6 +167,8 @@ class NvidiaClient:
 		self.limiter = limiter
 		self.max_retries = max_retries
 		self.timeout = timeout
+		self.thinking = thinking
+		self._send_thinking_flag = True
 		self.requests_made = 0
 
 	def request_json(self, method: str, path: str, payload: dict | None = None) -> dict:
@@ -233,23 +236,47 @@ class NvidiaClient:
 			"max_tokens": max_tokens,
 			"stream": False,
 		}
-		data = self.request_json("POST", "/chat/completions", payload)
+		if self._send_thinking_flag:
+			# Reasoning tokens count against max_tokens and dominate latency; editing
+			# comments/docs does not need them, so they are off unless --think is given.
+			payload["chat_template_kwargs"] = {"enable_thinking": self.thinking}
+		try:
+			data = self.request_json("POST", "/chat/completions", payload)
+		except NvidiaApiError as exc:
+			if "chat_template_kwargs" in payload and exc.status in (400, 422):
+				log(f"Model rejected chat_template_kwargs ({exc}); retrying without the thinking flag.")
+				self._send_thinking_flag = False
+				payload.pop("chat_template_kwargs")
+				data = self.request_json("POST", "/chat/completions", payload)
+			else:
+				raise
+
+		usage = data.get("usage") or {}
+		usage_text = (
+			f"prompt={usage.get('prompt_tokens', '?')} tokens, "
+			f"completion={usage.get('completion_tokens', '?')} tokens"
+		)
 
 		choices = data.get("choices") or []
 		if not choices:
 			raise NvidiaApiError(f"NVIDIA API returned no choices: {truncate(json.dumps(data))}")
 
 		choice = choices[0]
+		message = choice.get("message") or {}
+		reasoning = message.get("reasoning_content") or message.get("reasoning") or ""
 		finish_reason = choice.get("finish_reason")
 		if finish_reason == "length":
+			content_len = len(message.get("content") or "")
 			raise NvidiaApiError(
-				"NVIDIA API response was truncated (finish_reason=length). "
-				"Increase --max-tokens or split the input file."
+				f"NVIDIA API response was truncated (finish_reason=length, max_tokens={max_tokens}, {usage_text}; "
+				f"reasoning={len(reasoning)} chars, answer={content_len} chars). "
+				"If most of it is reasoning, run without --think; otherwise increase --max-tokens or split the input file."
 			)
 		if finish_reason == "content_filter":
 			raise NvidiaApiError("NVIDIA API response was blocked by the content filter.")
+		log(f"    response: {usage_text}, finish_reason={finish_reason}")
 
-		content = (choice.get("message") or {}).get("content") or ""
+		content = message.get("content") or ""
 		if isinstance(content, list):
 			content = "".join(part.get("text", "") for part in content if isinstance(part, dict))
 		text = THINK_PATTERN.sub("", content)
@@ -433,6 +460,11 @@ def parse_args() -> argparse.Namespace:
 		default=None,
 		help=f"NVIDIA API key. Defaults to the {API_KEY_ENV} environment variable (GitHub Actions secret).",
 	)
+	parser.add_argument(
+		"--think",
+		action="store_true",
+		help="Enable model reasoning (slower, uses many more tokens). Off by default.",
+	)
 	parser.add_argument("--model", default=DEFAULT_MODEL, help=f"Model to use. Default: {DEFAULT_MODEL}")
 	parser.add_argument("--base-url", default=DEFAULT_BASE_URL, help=f"API base URL. Default: {DEFAULT_BASE_URL}")
 	parser.add_argument(
@@ -504,6 +536,7 @@ def main() -> int:
 			limiter,
 			args.max_retries,
 			args.timeout,
+			thinking=args.think,
 		)
 
 		if args.latest_version:
