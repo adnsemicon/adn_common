@@ -30,13 +30,18 @@
 
 ## Description
 
-The `adn_common_dual_port_bram` module implements a dual-port block RAM with independent read and write ports. It provides synchronous write operations and continuous read access, suitable for high-performance data storage and retrieval in hardware designs.
+The `adn_common_dual_port_bram` module implements a dual-port block RAM with independent read and
+write ports. It provides synchronous write operations and continuous read access, suitable for
+high-performance data storage and retrieval in hardware designs.
 
-The module is used for implementing dual-port block RAM where one port can perform write operations while the other simultaneously reads data from the same or different memory locations. This is ideal for applications requiring concurrent read/write access, such as FIFO buffers, register files, or lookup tables in SoC designs.
+The module is used for implementing dual-port block RAM where one port can perform write operations
+while the other simultaneously reads data from the same or different memory locations. This is ideal
+for applications requiring concurrent read/write access, such as FIFO buffers, register files, or
+lookup tables in SoC designs.
 
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
-| 0.1      | 2026-12-21 | Foez Ahmed | Initial version                                        |
-| 1.0      | 2026-12-21 | Foez Ahmed | Stable release                                         |
+| 0.1      | 2026-12-21 | Foez Ahmed      | Initial version                                        |
+| 1.0      | 2026-12-21 | Foez Ahmed      | Stable release                                         |
 
 Author : Foez Ahmed (foez.official@gmail.com)
