@@ -86,6 +86,13 @@ module adn_common_dual_rams_comp;
       end
       forever begin
         @(posedge clk_i);
+        wr_en_i   <= $urandom;
+        wr_addr_i <= $urandom;
+        wr_data_i <= $urandom;
+        rd_addr_i <= $urandom;
+      end
+      forever begin
+        @(posedge clk_i);
         `NOTE_CASE(bram_rd_data_o === ram_rd_data_o, 1,
                    ("ADDR:0x%x BRAM:0x%x RAM:0x%x", wr_addr_i, bram_rd_data_o, ram_rd_data_o));
       end

@@ -182,6 +182,7 @@ class NvidiaClient:
 			# Every attempt (including retries) goes through the limiter.
 			self.limiter.wait()
 			self.requests_made += 1
+			log(f"    {method} {path} (attempt {attempt + 1}/{self.max_retries + 1}, timeout {self.timeout:.0f}s)")
 			request = urllib.request.Request(url, data=data, headers=headers, method=method)
 
 			try:
@@ -252,6 +253,10 @@ class NvidiaClient:
 		if isinstance(content, list):
 			content = "".join(part.get("text", "") for part in content if isinstance(part, dict))
 		text = THINK_PATTERN.sub("", content)
+		# Some reasoning models omit the opening <think> tag and only emit </think>;
+		# drop everything up to the last closing tag so reasoning never leaks into the file.
+		if "</think>" in text.lower():
+			text = re.split(r"(?i)</think>\s*", text)[-1]
 		text = strip_code_fences(text)
 		if not text.strip():
 			raise NvidiaApiError(f"NVIDIA API returned empty text: {truncate(json.dumps(data))}")
@@ -277,6 +282,10 @@ class NvidiaClient:
 
 def find_first_directive(text: str) -> re.Match[str] | None:
 	return DIRECTIVE_PATTERN.search(text)
+
+
+def count_directives(text: str) -> int:
+	return sum(1 for _ in DIRECTIVE_PATTERN.finditer(text))
 
 
 def strip_code_fences(text: str) -> str:
@@ -330,21 +339,40 @@ def process_file(
 	if output_path is None:
 		output_path = input_path.with_name(f"nemotron.{input_path.name}")
 	directives_applied = 0
+	initial_count = count_directives(current_text)
+	# Each request must consume at least one directive; this cap guarantees termination
+	# even if the model keeps re-emitting (or inventing) @nemotron lines.
+	max_iterations = initial_count
+	log(f"{input_path.name}: found {initial_count} @nemotron directive(s).")
 
 	while True:
 		match = find_first_directive(current_text)
 		if not match:
 			break
+		if directives_applied >= max_iterations:
+			raise RuntimeError(
+				f"Aborting after {directives_applied} request(s): the model output still contains "
+				f"{count_directives(current_text)} @nemotron directive(s) (it is re-emitting or adding them)."
+			)
 
 		instruction = match.group("instruction").strip()
 		if not instruction:
 			raise RuntimeError("Found an @nemotron marker without any instruction text on the same line.")
 
+		remaining_before = count_directives(current_text)
+		log(f"[{directives_applied + 1}/{initial_count}] Applying: {truncate(instruction, 120)}")
+		started = time.monotonic()
 		prompt = build_prompt(input_path.name, current_text, instruction)
 		updated_text = client.chat(prompt, max_tokens)
 		updated_text = ensure_processed_directive_removed(updated_text, instruction)
 		if updated_text == current_text:
 			raise RuntimeError(f"Model did not change the file for directive: {instruction}")
+		remaining_after = count_directives(updated_text)
+		if remaining_after >= remaining_before:
+			raise RuntimeError(
+				f"Model did not consume the directive (remaining {remaining_before} -> {remaining_after}): {instruction}"
+			)
+		log(f"    done in {time.monotonic() - started:.1f}s, {remaining_after} directive(s) left.")
 		current_text = updated_text
 		directives_applied += 1
 
