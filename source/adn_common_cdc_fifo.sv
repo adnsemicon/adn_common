@@ -111,7 +111,7 @@ module adn_common_cdc_fifo #(
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   // Dual-port RAM for data storage
-  adn_common_dual_port_ram #(
+  adn_common_dual_port_bram #(
       .DATA_WIDTH(DATA_WIDTH),
       .ADDR_WIDTH(FIFO_SIZE)
   ) u_mem (
@@ -217,13 +217,18 @@ module adn_common_cdc_fifo #(
   );
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
-  // ASSERTIONS
+  // INITIAL CHECKS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
 `ifdef SIMULATION
   initial begin
-    if (DATA_WIDTH > 2) begin
-      $display("\033[1;33m%m DATA_WIDTH\033[0m");
+    if (DATA_WIDTH > 128) begin
+      $display("\033[1;33m%m Significant big data width: %0d\033[0m", DATA_WIDTH);
+    end
+
+    if (FIFO_SIZE > 10) begin
+      $display("\033[1;33m%m Significant Deep FIFO size: %0d\033[0m", FIFO_SIZE);
+      $display("Consider a memory buffer instead");
     end
   end
 `endif  // SIMULATION

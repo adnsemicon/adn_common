@@ -8,6 +8,7 @@ ${ADN_COMMON}/source/adn_common_address_decoder.sv
 ${ADN_COMMON}/source/adn_common_bin_to_gray.sv
 ${ADN_COMMON}/source/adn_common_cdc_fifo.sv
 ${ADN_COMMON}/source/adn_common_decoder.sv
+${ADN_COMMON}/source/adn_common_dual_port_bram.sv
 ${ADN_COMMON}/source/adn_common_dual_port_ram.sv
 ${ADN_COMMON}/source/adn_common_edge_detect.sv
 ${ADN_COMMON}/source/adn_common_encoder.sv
@@ -18,10 +19,10 @@ ${ADN_COMMON}/source/adn_common_hs_combiner.sv
 ${ADN_COMMON}/source/adn_common_hs_counter.sv
 ${ADN_COMMON}/source/adn_common_jk_ff.sv
 ${ADN_COMMON}/source/adn_common_parity_generator.sv
+${ADN_COMMON}/source/adn_common_pipeline.sv
 ${ADN_COMMON}/source/adn_common_pipeline_join.sv
 ${ADN_COMMON}/source/adn_common_pipeline_multi_stage.sv
 ${ADN_COMMON}/source/adn_common_pipeline_split.sv
-${ADN_COMMON}/source/adn_common_pipeline.sv
 ${ADN_COMMON}/source/adn_common_pmi_mem.sv
 ${ADN_COMMON}/source/adn_common_pmi_width_converter_down.sv
 ${ADN_COMMON}/source/adn_common_pmi_width_converter_top.sv

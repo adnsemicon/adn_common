@@ -84,7 +84,7 @@ module adn_common_fifo #(
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   // Dual-port RAM instance for data storage
-  adn_common_dual_port_ram #(
+  adn_common_dual_port_bram #(
       .DATA_WIDTH(DATA_WIDTH),
       .ADDR_WIDTH(FIFO_SIZE)
   ) u_mem (
