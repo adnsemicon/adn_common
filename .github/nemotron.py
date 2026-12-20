@@ -39,6 +39,9 @@ THINK_PATTERN = re.compile(r"<think>.*?</think>\s*", re.DOTALL | re.IGNORECASE)
 DIRECTIVE_PATTERN = re.compile(
 	r"(?m)^\s*(?://|#|--|/\*+|\*+)?\s*@nemotron\b(?P<instruction>.*)$"
 )
+DIRECTIVE_LINE_PATTERN = re.compile(
+	r"(?m)^[ \t]*(?://|#|--|/\*+|\*+)?[ \t]*@nemotron\b(?P<instruction>[^\r\n]*)(?:\r?\n)?"
+)
 
 
 class NvidiaApiError(RuntimeError):
@@ -339,8 +342,8 @@ def build_prompt(file_name: str, file_text: str, directives: list[tuple[int, str
 		"You are editing a source file. "
 		"The file contains the @nemotron directives listed below. Apply ALL of them in a single pass and "
 		"return only the full updated file contents. Do not add explanations. "
-		"Each directive applies at the location of its own @nemotron line; "
-		"remove every processed @nemotron line from the file. "
+		"REPLACE each @nemotron line with the requested content (or delete the @nemotron line after applying its edit elsewhere). "
+		"The returned file MUST NOT contain @nemotron anywhere. "
 		"Do not change anything that the directives do not ask for.\n\n"
 		f"File name: {file_name}\n"
 		f"Directives:\n{listing}\n\n"
@@ -362,6 +365,22 @@ def collect_directives(text: str) -> list[tuple[int, str]]:
 		line_no = text.count("\n", 0, marker_pos) + 1
 		directives.append((line_no, instruction))
 	return directives
+
+
+def remove_leftover_directives(text: str, instructions: list[str]) -> tuple[str, int]:
+	"""Remove @nemotron lines whose instruction matches one of `instructions` verbatim."""
+	wanted = {instruction.strip() for instruction in instructions}
+	removed = 0
+
+	def _drop(match: re.Match[str]) -> str:
+		nonlocal removed
+		if match.group("instruction").strip() in wanted:
+			removed += 1
+			return ""
+		return match.group(0)
+
+	cleaned = DIRECTIVE_LINE_PATTERN.sub(_drop, text)
+	return cleaned, removed
 
 
 def process_file(
@@ -400,8 +419,25 @@ def process_file(
 		updated_text = client.chat(prompt, max_tokens)
 		if updated_text == current_text:
 			raise RuntimeError("Model did not change the file.")
+		if count_directives(updated_text) > 0:
+			instructions = [instruction for _, instruction in directives]
+			cleaned_updated, removed = remove_leftover_directives(updated_text, instructions)
+			cleaned_current, _ = remove_leftover_directives(current_text, instructions)
+			if removed > 0 and cleaned_updated.strip() != cleaned_current.strip():
+				log(f"    stripped {removed} echoed @nemotron directive line(s) from model output.")
+				updated_text = cleaned_updated
 		remaining_after = count_directives(updated_text)
 		if remaining_after >= remaining_before:
+			remaining_preview = [
+				f"    line {line_no}: {truncate(instruction, 100)}"
+				for line_no, instruction in collect_directives(updated_text)[:5]
+			]
+			if remaining_preview:
+				log("    remaining directive line(s) in model output:")
+				for preview_line in remaining_preview:
+					log(preview_line)
+			else:
+				log(f"    model output preview: {truncate(updated_text, 400)}")
 			raise RuntimeError(
 				f"Model did not consume any directive (remaining {remaining_before} -> {remaining_after})."
 			)
