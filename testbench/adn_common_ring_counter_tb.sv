@@ -119,17 +119,17 @@ module adn_common_ring_counter_tb;
           `NOTE_CASE(1)
         end else begin
           `NOTE_CASE(0)
-          $display("[%s] [FAIL] One-hot property violated! data = %b [%0t]", test_name, data,
+          $display("[%s] [FAIL] One-hot property violated! data = %b [%0t]", `TEST_NAME, data,
                    $realtime);
         end
 
         // Check 2: Match against Golden Reference
         if (data === expected_data) begin
           `NOTE_CASE(1)
-          if (debug) $display("[%s] [PASS] Match: %b [%0t]", test_name, data, $realtime);
+          if (`DEBUG) $display("[%s] [PASS] Match: %b [%0t]", `TEST_NAME, data, $realtime);
         end else begin
           `NOTE_CASE(0)
-          $display("[%s] [FAIL] Value Mismatch! Got: %b, Expected: %b [%0t]", test_name, data,
+          $display("[%s] [FAIL] Value Mismatch! Got: %b, Expected: %b [%0t]", `TEST_NAME, data,
                    expected_data, $realtime);
         end
       end
@@ -193,7 +193,7 @@ module adn_common_ring_counter_tb;
     start_checking();
 
     // Execute requested test scenario
-    case (test_name)
+    case (`TEST_NAME)
       "TC_RST_01": run_tc_rst_01();
       "TC_RST_02": run_tc_rst_02();
       "TC_ROT_01": run_tc_rot_01();
@@ -208,7 +208,7 @@ module adn_common_ring_counter_tb;
       end
 
       default: begin
-        $fatal(1, "Unrecognized test_name '%s'", test_name);
+        $fatal(1, "Unrecognized `TEST_NAME '%s'", `TEST_NAME);
       end
     endcase
 

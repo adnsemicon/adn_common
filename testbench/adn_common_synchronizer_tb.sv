@@ -77,7 +77,7 @@ module adn_common_synchronizer_tb;
 
     pass = (data_o === expected);  // use === so X/Z states are also caught as mismatches
     `NOTE_CASE(pass)  // record this check for the scoreboard/summary
-    if (debug || !pass) begin  // always print failures, print passes only in debug mode
+    if (`DEBUG || !pass) begin  // always print failures, print passes only in `DEBUG mode
       $display("[%s] %s: expected=0x%0h actual=0x%0h [%0t]", pass ? "PASS" : "FAIL", description,
                expected, data_o, $realtime);
     end
@@ -209,7 +209,7 @@ module adn_common_synchronizer_tb;
     join_none
 
     #0;  // let initial assignments settle before dispatch
-    case (test_name)  // test_name selects which test case(s) to run (from tb headers)
+    case (`TEST_NAME)  // `TEST_NAME selects which test case(s) to run (from tb headers)
       "TC_001": run_tc_001();
       "TC_002": run_tc_002();
       "TC_003": run_tc_003();

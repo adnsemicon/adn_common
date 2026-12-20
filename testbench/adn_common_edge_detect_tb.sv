@@ -151,7 +151,7 @@ module adn_common_edge_detect_tb;
   `define CHECK_PULSE(__REF__, __SIG__, __EDGE__)                             \
     if (``__REF__`` === ``__SIG__``) begin                                    \
       `NOTE_CASE(1)                                                           \
-      if (debug) begin                                                        \
+      if (`DEBUG) begin                                                        \
         $display(                                                             \
           `"``__EDGE__`` EDGE DETECTED: %b -> %b, ``__SIG__`` = %b [%0t]`",   \
             ref_sig_old, ref_sig_new, ``__SIG__``, $realtime);                \
@@ -174,8 +174,8 @@ module adn_common_edge_detect_tb;
           ref_sig_old <= signal_in;
 
           if (ref_sig_old === 'z || ref_sig_old === 'x || ref_sig_new === 'z || ref_sig_new === 'x) begin
-            if (debug) $display("[%s] WARNING [%0t]\nUnknown Input Signal %b Detected! Rise:%b Fall:%b Dual:%b",
-              test_name, $realtime, signal_in, edge_pulse_rise, edge_pulse_fall, edge_pulse_dual);
+            if (`DEBUG) $display("[%s] WARNING [%0t]\nUnknown Input Signal %b Detected! Rise:%b Fall:%b Dual:%b",
+              `TEST_NAME, $realtime, signal_in, edge_pulse_rise, edge_pulse_fall, edge_pulse_dual);
           end else begin
 
 
@@ -318,7 +318,7 @@ module adn_common_edge_detect_tb;
 
     start_checking();
 
-    case (test_name)
+    case (`TEST_NAME)
       "TC_RST_01":  run_tc_rst_01();
       "TC_RST_02":  run_tc_rst_02();
       "TC_RST_03":  run_tc_rst_03();
@@ -336,7 +336,7 @@ module adn_common_edge_detect_tb;
       "TC_ROB_04":  run_tc_rob_04();
 
       default: begin
-        $fatal(1, "Unrecognized test_name '%s'", test_name);
+        $fatal(1, "Unrecognized `TEST_NAME '%s'", `TEST_NAME);
       end
     endcase
 

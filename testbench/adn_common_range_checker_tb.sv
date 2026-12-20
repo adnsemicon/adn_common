@@ -90,10 +90,10 @@ module adn_common_range_checker_tb;
     pass     = (match_o === expected);
     `NOTE_CASE(pass)  // tally this check into the overall pass/fail count
 
-    // Only print on failure, unless debug mode is enabled
-    if (debug || !pass) begin
+    // Only print on failure, unless `DEBUG mode is enabled
+    if (`DEBUG || !pass) begin
       $display("[%s][%s] %s: min=0x%0h max=0x%0h value=0x%0h expected=%0b actual=%0b",
-               pass ? "PASS" : "FAIL", test_name, label, min_value, max_value, value, expected,
+               pass ? "PASS" : "FAIL", `TEST_NAME, label, min_value, max_value, value, expected,
                match_o);
     end
   endtask
@@ -118,17 +118,17 @@ module adn_common_range_checker_tb;
   // PROCEDURALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // Main test sequencer: selects and runs the requested test case (via the
-  // +test_name plusarg supplied by the common TB header) and finishes the sim.
+  // +`TEST_NAME plusarg supplied by the common TB header) and finishes the sim.
 
   initial begin : main
     int random_count;  // number of randomized iterations to run for TC_007 / TC_ALL
 
     // Let the common header parse command-line plusargs before use.
     #0;  // yield one delta cycle so plusarg parsing in the header completes first
-    random_count = (test_count > 0) ? test_count : 100;  // default to 100 random iterations if unset
+    random_count = (`TEST_COUNT > 0) ? `TEST_COUNT : 100;  // default to 100 random iterations if unset
 
-    // Dispatch to the requested test case based on the +test_name plusarg.
-    case (test_name)
+    // Dispatch to the requested test case based on the +`TEST_NAME plusarg.
+    case (`TEST_NAME)
 
       // TC_001: value sitting exactly on the inclusive lower bound must match.
       "TC_001": check_range(8'h20, 8'h40, 8'h20, "value equals inclusive minimum");
@@ -176,7 +176,7 @@ module adn_common_range_checker_tb;
       // TC_007: randomized regression against the reference model.
       "TC_007": run_random_tests(random_count);
 
-      // TC_ALL / default (when no specific test_name is given): run every
+      // TC_ALL / default (when no specific `TEST_NAME is given): run every
       // directed check above plus the randomized regression, back to back.
       "TC_ALL", "default": begin
         check_range(8'h20, 8'h40, 8'h20, "value equals inclusive minimum");
@@ -193,10 +193,10 @@ module adn_common_range_checker_tb;
         run_random_tests(random_count);  // append randomized coverage after directed tests
       end
 
-      // Unknown/unsupported +test_name value: fail loudly instead of silently
-      // matching the default case above (guards against typos in test_name).
+      // Unknown/unsupported +`TEST_NAME value: fail loudly instead of silently
+      // matching the default case above (guards against typos in `TEST_NAME).
       default: begin
-        $display("[FAIL] Unknown test case '%s'", test_name);
+        $display("[FAIL] Unknown test case '%s'", `TEST_NAME);
         `NOTE_CASE(1'b0)  // record as a failing test
       end
     endcase

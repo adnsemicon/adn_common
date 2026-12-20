@@ -349,7 +349,7 @@ module adn_common_pipeline_split_tb;
               `NOTE_CASE(0)
               $display(
                   "[%s] FAIL [%0t] data_in_ready_o mismatch: exp=%b got=%b (is_full=%b pri_rdy=%b sec_rdy=%b clear=%b)",
-                  test_name, $realtime, exp_ready, data_in_ready, ref_is_full,
+                  `TEST_NAME, $realtime, exp_ready, data_in_ready, ref_is_full,
                   data_out_primary_ready, data_out_secondary_ready, clear);
             end else begin
               `NOTE_CASE(1)
@@ -360,7 +360,7 @@ module adn_common_pipeline_split_tb;
               `NOTE_CASE(0)
               $display(
                   "[%s] FAIL [%0t] data_out_primary_valid_o mismatch: exp=%b got=%b (clear=%b)",
-                  test_name, $realtime, exp_primary_valid, data_out_primary_valid, clear);
+                  `TEST_NAME, $realtime, exp_primary_valid, data_out_primary_valid, clear);
             end else begin
               `NOTE_CASE(1)
             end
@@ -370,7 +370,7 @@ module adn_common_pipeline_split_tb;
               `NOTE_CASE(0)
               $display(
                   "[%s] FAIL [%0t] data_out_secondary_valid_o mismatch: exp=%b got=%b (clear=%b)",
-                  test_name, $realtime, exp_secondary_valid, data_out_secondary_valid, clear);
+                  `TEST_NAME, $realtime, exp_secondary_valid, data_out_secondary_valid, clear);
             end else begin
               `NOTE_CASE(1)
             end
@@ -378,7 +378,7 @@ module adn_common_pipeline_split_tb;
             // Check 4: data integrity
             if (exp_primary_valid && (data_out_primary !== exp_data)) begin
               `NOTE_CASE(0)
-              $display("[%s] FAIL [%0t] data_out_primary_o mismatch: exp=%0h got=%0h", test_name,
+              $display("[%s] FAIL [%0t] data_out_primary_o mismatch: exp=%0h got=%0h", `TEST_NAME,
                        $realtime, exp_data, data_out_primary);
             end else if (exp_primary_valid) begin
               `NOTE_CASE(1)
@@ -386,7 +386,7 @@ module adn_common_pipeline_split_tb;
 
             if (exp_secondary_valid && (data_out_secondary !== exp_data)) begin
               `NOTE_CASE(0)
-              $display("[%s] FAIL [%0t] data_out_secondary_o mismatch: exp=%0h got=%0h", test_name,
+              $display("[%s] FAIL [%0t] data_out_secondary_o mismatch: exp=%0h got=%0h", `TEST_NAME,
                        $realtime, exp_data, data_out_secondary);
             end else if (exp_secondary_valid) begin
               `NOTE_CASE(1)
@@ -403,7 +403,7 @@ module adn_common_pipeline_split_tb;
               drop_event_count <= drop_event_count + 1;
               $display(
                   "[%s] INFO [%0t] Observed documented SECONDARY priority-drop event (count=%0d)",
-                  test_name, $realtime, drop_event_count + 1);
+                  `TEST_NAME, $realtime, drop_event_count + 1);
             end
 
             exp_secondary_valid_dly <= exp_secondary_valid;
@@ -1905,7 +1905,7 @@ module adn_common_pipeline_split_tb;
 
     start_coverage();
 
-    case (test_name)
+    case (`TEST_NAME)
       "TC_RST_01": run_tc_rst_01();
       "TC_RST_02": run_tc_rst_02();
       "TC_RST_03": run_tc_rst_03();
@@ -2005,8 +2005,8 @@ module adn_common_pipeline_split_tb;
 
     #100ns;
     $display("[%s] SUMMARY: primary_xfers=%0d secondary_xfers=%0d priority_drop_events=%0d",
-             test_name, primary_xfer_count, secondary_xfer_count, drop_event_count);
-    $display("[%s] COVERAGE: cg_pipeline_split=%0.2f%%", test_name,
+             `TEST_NAME, primary_xfer_count, secondary_xfer_count, drop_event_count);
+    $display("[%s] COVERAGE: cg_pipeline_split=%0.2f%%", `TEST_NAME,
              cg_pipeline_split_cov.get_inst_coverage());
     $finish;
   end

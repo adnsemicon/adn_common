@@ -93,7 +93,7 @@ module adn_common_jk_ff_tb;
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
   initial begin
-    $dumpfile("adn_common_jk_ff_tb.vcd");
+    $dumpfile("adn_common_jk_ff_tb.`VCD");
     $dumpvars(0, adn_common_jk_ff_tb);
     $display("Starting JK Flip-Flop Testbench...");
     arst_ni = 1'b0;

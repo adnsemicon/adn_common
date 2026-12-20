@@ -92,7 +92,7 @@ module adn_common_parity_generator_tb;
     expected_data = calculate_expected_parity(data_i, num_bits_i, parity_type_i);
     if (parity_o !== expected_data) begin
       test_pass = 1'b0;
-      if (debug)
+      if (`DEBUG)
         $display("FAIL EVEN ZERO: DATA=%b EXPECTED=%0b GOT=%0b", data_i, expected_data, parity_o);
     end
 
@@ -103,7 +103,7 @@ module adn_common_parity_generator_tb;
       expected_data = calculate_expected_parity(data_i, num_bits_i, parity_type_i);
       if (parity_o !== expected_data) begin
         test_pass = 1'b0;
-        if (debug)
+        if (`DEBUG)
           $display("FAIL EVEN ONE: DATA=%b EXPECTED=%0b GOT=%0b", data_i, expected_data, parity_o);
       end
     end
@@ -116,7 +116,7 @@ module adn_common_parity_generator_tb;
         expected_data = calculate_expected_parity(data_i, num_bits_i, parity_type_i);
         if (parity_o !== expected_data) begin
           test_pass = 1'b0;
-          if (debug)
+          if (`DEBUG)
             $display(
                 "FAIL EVEN RANDOM: DATA=%b EXPECTED=%0b GOT=%0b", data_i, expected_data, parity_o
             );
@@ -144,7 +144,7 @@ module adn_common_parity_generator_tb;
     expected_data = calculate_expected_parity(data_i, num_bits_i, parity_type_i);
     if (parity_o !== expected_data) begin
       test_pass = 1'b0;
-      if (debug)
+      if (`DEBUG)
         $display("FAIL ODD ZERO: DATA=%b EXPECTED=%0b GOT=%0b", data_i, expected_data, parity_o);
     end
 
@@ -155,7 +155,7 @@ module adn_common_parity_generator_tb;
       expected_data = calculate_expected_parity(data_i, num_bits_i, parity_type_i);
       if (parity_o !== expected_data) begin
         test_pass = 1'b0;
-        if (debug)
+        if (`DEBUG)
           $display("FAIL ODD ONE: DATA=%b EXPECTED=%0b GOT=%0b", data_i, expected_data, parity_o);
       end
     end
@@ -168,7 +168,7 @@ module adn_common_parity_generator_tb;
         expected_data = calculate_expected_parity(data_i, num_bits_i, parity_type_i);
         if (parity_o !== expected_data) begin
           test_pass = 1'b0;
-          if (debug)
+          if (`DEBUG)
             $display(
                 "FAIL ODD RANDOM: DATA=%b EXPECTED=%0b GOT=%0b", data_i, expected_data, parity_o
             );
@@ -200,7 +200,7 @@ module adn_common_parity_generator_tb;
 
       if (parity_o !== expected_data) begin
         test_pass = 1'b0;
-        if (debug)
+        if (`DEBUG)
           $display(
               "FAIL BOUNDARY: NUM_BITS=%0d DATA=%b TYPE=%0d EXPECTED=%0b GOT=%0b",
               num_bits_i,
@@ -233,7 +233,7 @@ module adn_common_parity_generator_tb;
 
       if (parity_o !== expected_data) begin
         test_pass = 1'b0;
-        if (debug)
+        if (`DEBUG)
           $display(
               "FAIL NUM_BITS: NUM_BITS=%0d DATA=%b TYPE=%0d EXPECTED=%0b GOT=%0b",
               num_bits_i,
@@ -271,7 +271,7 @@ module adn_common_parity_generator_tb;
 
       if (parity_o !== expected_data) begin
         test_pass = 1'b0;
-        if (debug)
+        if (`DEBUG)
           $display(
               "FAIL CORNER: DATA=%b TYPE=%0d EXPECTED=%0b GOT=%0b",
               data_i,
@@ -311,7 +311,7 @@ module adn_common_parity_generator_tb;
       #1;
       if (parity_o !== expected_data) begin
         test_pass = 1'b0;
-        if (debug)
+        if (`DEBUG)
           $display(
               "FAIL UPPER BITS: DATA=%b NUM_BITS=%0d EXPECTED=%0b GOT=%0b",
               data_i,
@@ -337,7 +337,7 @@ module adn_common_parity_generator_tb;
 
     $display(" RANDOM TEST ");
     test_pass  = 1'b1;
-    iterations = (test_count > 0) ? test_count : 100;
+    iterations = (`TEST_COUNT > 0) ? `TEST_COUNT : 100;
 
     repeat (iterations) begin
       random_data = $urandom();
@@ -353,7 +353,7 @@ module adn_common_parity_generator_tb;
 
       if (parity_o !== expected_data) begin
         test_pass = 1'b0;
-        if (debug)
+        if (`DEBUG)
           $display(
               "FAIL RANDOM: DATA=%b NUM_BITS=%0d TYPE=%0d EXPECTED=%0b GOT=%0b",
               random_data,
@@ -386,7 +386,7 @@ module adn_common_parity_generator_tb;
 
     if (parity_o !== expected_data) begin
       test_pass = 1'b0;
-      if (debug)
+      if (`DEBUG)
         $display(
             "FAIL ZERO BITS EVEN: DATA=%b EXPECTED=%0b GOT=%0b", data_i, expected_data, parity_o
         );
@@ -401,7 +401,7 @@ module adn_common_parity_generator_tb;
 
       if (parity_o !== expected_data) begin
         test_pass = 1'b0;
-        if (debug)
+        if (`DEBUG)
           $display(
               "FAIL ZERO BITS ODD: DATA=%b EXPECTED=%0b GOT=%0b", data_i, expected_data, parity_o
           );
@@ -416,7 +416,7 @@ module adn_common_parity_generator_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   initial begin
-    case (test_name)
+    case (`TEST_NAME)
       "TC_001": even_parity_test();
       "TC_002": odd_parity_test();
       "TC_003": boundary_test();
@@ -437,7 +437,7 @@ module adn_common_parity_generator_tb;
         zero_numbits_test();
       end
 
-      default: $fatal(1, "\033[1;31mUNKNOWN TEST NAME: %s\033[0m", test_name);
+      default: $fatal(1, "\033[1;31mUNKNOWN TEST NAME: %s\033[0m", `TEST_NAME);
 
     endcase
 

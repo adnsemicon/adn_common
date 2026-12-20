@@ -104,7 +104,7 @@ module adn_common_fifo_tb;
 
     end else begin
 
-      if (debug) $display("FIFO DATA MATCH: Expected = 0x%08h, Got = 0x%08h", expected, data_o);
+      if (`DEBUG) $display("FIFO DATA MATCH: Expected = 0x%08h, Got = 0x%08h", expected, data_o);
 
     end
 
@@ -566,7 +566,7 @@ module adn_common_fifo_tb;
 
     reset_fifo();
 
-    case (test_name)
+    case (`TEST_NAME)
 
       "basic": begin
         basic_test();
@@ -627,7 +627,7 @@ module adn_common_fifo_tb;
       end
 
       default: begin
-        $error("UNKNOWN TEST NAME: %s", test_name);
+        $error("UNKNOWN TEST NAME: %s", `TEST_NAME);
         $display("Available tests:");
         $display("basic");
         $display("full");

@@ -519,7 +519,7 @@ module adn_common_hs_counter_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
   initial begin
 
-    case (test_name)
+    case (`TEST_NAME)
 
       "reset": reset_test();
 
@@ -546,7 +546,7 @@ module adn_common_hs_counter_tb;
       "random": random_test();
 
       default: begin
-        $fatal(1, "Unrecognized test_name '%s'", test_name);
+        $fatal(1, "Unrecognized `TEST_NAME '%s'", `TEST_NAME);
 
       end
 

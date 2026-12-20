@@ -162,7 +162,7 @@ module adn_common_address_decoder_tb;
       $display("Total out-of-bound addresses: %0d", out_of_bound_addr.size());
     end while (out_of_bound_addr.size() < 300);
 
-    case (test_name)
+    case (`TEST_NAME)
 
       "TC_001": begin
         foreach (min_addr_i[i]) begin
@@ -189,12 +189,12 @@ module adn_common_address_decoder_tb;
       end
 
       "TC_005":
-      repeat (test_count) begin
+      repeat (`TEST_COUNT) begin
         check_address($urandom);
       end
 
       "TC_ALL": begin
-        test_count = 1000;
+        `TEST_COUNT = 1000;
         foreach (min_addr_i[i]) begin
           check_address(min_addr_i[i]);
           check_address($urandom_range(min_addr_i[i] + 1, max_addr_i[i] - 2));
@@ -203,13 +203,13 @@ module adn_common_address_decoder_tb;
         foreach (out_of_bound_addr[i]) begin
           check_address(out_of_bound_addr[i]);
         end
-        repeat (test_count) begin
+        repeat (`TEST_COUNT) begin
           check_address($urandom);
         end
       end
 
       default: begin
-        $display("\033[1;31mError: Unknown test case '%s'\033[0m", test_name);
+        $display("\033[1;31mError: Unknown test case '%s'\033[0m", `TEST_NAME);
       end
 
     endcase

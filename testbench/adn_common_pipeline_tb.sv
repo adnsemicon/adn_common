@@ -619,7 +619,7 @@ module adn_common_pipeline_tb;
     $display("DATA_WIDTH = %0d", DATA_WIDTH);
 
     // Only the selected test is executed unless TC_ALL is specified.
-    case (test_name)
+    case (`TEST_NAME)
 
       "TC_001", "simple_transfer": test_1_simple_transfer();
 
@@ -680,7 +680,7 @@ module adn_common_pipeline_tb;
 
   initial begin
 
-    $dumpfile("adn_common_pipeline_tb.vcd");
+    $dumpfile("adn_common_pipeline_tb.`VCD");
     $dumpvars(0, adn_common_pipeline_tb);
 
   end

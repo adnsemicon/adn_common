@@ -330,7 +330,7 @@ module adn_common_pipeline_join_tb;
               `NOTE_CASE(0)
               $display(
                   "[%s] FAIL [%0t] data_in_primary_ready_o mismatch: exp=%b got=%b (is_full=%b out_rdy=%b clear=%b)",
-                  test_name, $realtime, exp_primary_ready, data_in_primary_ready, ref_is_full,
+                  `TEST_NAME, $realtime, exp_primary_ready, data_in_primary_ready, ref_is_full,
                   data_out_ready, clear);
             end else begin
               `NOTE_CASE(1)
@@ -343,7 +343,7 @@ module adn_common_pipeline_join_tb;
               `NOTE_CASE(0)
               $display(
                   "[%s] FAIL [%0t] data_in_secondary_ready_o mismatch: exp=%b got=%b (pri_vld=%b)",
-                  test_name, $realtime, exp_secondary_ready, data_in_secondary_ready,
+                  `TEST_NAME, $realtime, exp_secondary_ready, data_in_secondary_ready,
                   data_in_primary_valid);
             end else begin
               `NOTE_CASE(1)
@@ -356,7 +356,7 @@ module adn_common_pipeline_join_tb;
               `NOTE_CASE(0)
               $display(
                   "[%s] FAIL [%0t] data_out_valid_o mismatch: exp=%b got=%b (is_full=%b clear=%b)",
-                  test_name, $realtime, exp_out_valid, data_out_valid, ref_is_full, clear);
+                  `TEST_NAME, $realtime, exp_out_valid, data_out_valid, ref_is_full, clear);
             end else begin
               `NOTE_CASE(1)
             end
@@ -366,7 +366,7 @@ module adn_common_pipeline_join_tb;
             // -----------------------------------------------------------
             if (exp_out_valid && (data_out !== exp_data)) begin
               `NOTE_CASE(0)
-              $display("[%s] FAIL [%0t] data_out_o mismatch: exp=%0h got=%0h", test_name,
+              $display("[%s] FAIL [%0t] data_out_o mismatch: exp=%0h got=%0h", `TEST_NAME,
                        $realtime, exp_data, data_out);
             end else if (exp_out_valid) begin
               `NOTE_CASE(1)
@@ -390,16 +390,16 @@ module adn_common_pipeline_join_tb;
             // -----------------------------------------------------------
             if (data_in_secondary_valid && data_in_primary_valid && !data_in_secondary_ready) begin
               secondary_starved_count <= secondary_starved_count + 1;
-              if (debug) begin
+              if (`DEBUG) begin
                 $display("[%s] INFO [%0t] secondary starved by primary priority (count=%0d)",
-                         test_name, $realtime, secondary_starved_count + 1);
+                         `TEST_NAME, $realtime, secondary_starved_count + 1);
               end
             end
 
-            if (debug) begin
+            if (`DEBUG) begin
               $display(
                   "[%s] STATE [%0t] is_full=%b data_reg=%0h pri_rdy=%b sec_rdy=%b out_vld=%b clear=%b",
-                  test_name, $realtime, ref_is_full, ref_data_reg, data_in_primary_ready,
+                  `TEST_NAME, $realtime, ref_is_full, ref_data_reg, data_in_primary_ready,
                   data_in_secondary_ready, data_out_valid, clear);
             end
           end
@@ -671,7 +671,7 @@ module adn_common_pipeline_join_tb;
 
     start_checking();
 
-    case (test_name)
+    case (`TEST_NAME)
       "TC_RST_01":              run_tc_rst_01();
       "TC_RST_02":              run_tc_rst_02();
       "TC_RST_03":              run_tc_rst_03();
@@ -700,7 +700,7 @@ module adn_common_pipeline_join_tb;
     endcase
 
     $display("[%s] SUMMARY: primary_xfers=%0d secondary_xfers=%0d secondary_starved_events=%0d",
-             test_name, primary_xfer_count, secondary_xfer_count, secondary_starved_count);
+             `TEST_NAME, primary_xfer_count, secondary_xfer_count, secondary_starved_count);
 
     if (pipeline_join_cov_inst.get_inst_coverage() < 100.0) begin
 
