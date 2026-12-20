@@ -566,7 +566,7 @@ module adn_common_fifo_tb;
 
     reset_fifo();
 
-    case (`TEST_NAME)
+    case (`TEST)
 
       "basic": begin
         basic_test();
@@ -627,7 +627,7 @@ module adn_common_fifo_tb;
       end
 
       default: begin
-        $error("UNKNOWN TEST NAME: %s", `TEST_NAME);
+        $error("UNKNOWN TEST NAME: %s", `TEST);
         $display("Available tests:");
         $display("basic");
         $display("full");

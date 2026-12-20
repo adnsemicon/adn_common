@@ -175,7 +175,7 @@ module adn_common_edge_detect_tb;
 
           if (ref_sig_old === 'z || ref_sig_old === 'x || ref_sig_new === 'z || ref_sig_new === 'x) begin
             if (`DEBUG) $display("[%s] WARNING [%0t]\nUnknown Input Signal %b Detected! Rise:%b Fall:%b Dual:%b",
-              `TEST_NAME, $realtime, signal_in, edge_pulse_rise, edge_pulse_fall, edge_pulse_dual);
+              `TEST, $realtime, signal_in, edge_pulse_rise, edge_pulse_fall, edge_pulse_dual);
           end else begin
 
 
@@ -318,7 +318,7 @@ module adn_common_edge_detect_tb;
 
     start_checking();
 
-    case (`TEST_NAME)
+    case (`TEST)
       "TC_RST_01":  run_tc_rst_01();
       "TC_RST_02":  run_tc_rst_02();
       "TC_RST_03":  run_tc_rst_03();
@@ -336,7 +336,7 @@ module adn_common_edge_detect_tb;
       "TC_ROB_04":  run_tc_rob_04();
 
       default: begin
-        $fatal(1, "Unrecognized `TEST_NAME '%s'", `TEST_NAME);
+        $fatal(1, "Unrecognized `TEST '%s'", `TEST);
       end
     endcase
 

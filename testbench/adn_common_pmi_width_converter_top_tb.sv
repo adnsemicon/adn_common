@@ -455,7 +455,7 @@ module adn_common_pmi_width_converter_top_tb;
   initial begin  // main initial
     apply_reset();
 
-    case (`TEST_NAME)
+    case (`TEST)
       "TC_001": check_up_write(32'h0000_0010, 32'hDEAD_BEEF, 4'hF);
       "TC_002": check_down_read(32'h0000_0200);
       "TC_003": check_down_write(32'h0000_0100, 64'hDEAD_BEEF_CAFE_F00D, 8'hFF);

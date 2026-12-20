@@ -437,7 +437,7 @@ module adn_common_priority_encoder_tb;
     $display("NUM_WIRE = %0d", NUM_WIRE);
 
     // Only the selected test is executed unless TC_ALL is specified.
-    case (`TEST_NAME)
+    case (`TEST)
       "TC_001", "no_input": test_1_no_input();
       "TC_002", "single_input": test_2_single_input();
       "TC_003", "two_adjacent_inputs": test_3_two_adjacent_inputs();

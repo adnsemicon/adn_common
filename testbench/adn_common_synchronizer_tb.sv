@@ -209,7 +209,7 @@ module adn_common_synchronizer_tb;
     join_none
 
     #0;  // let initial assignments settle before dispatch
-    case (`TEST_NAME)  // `TEST_NAME selects which test case(s) to run (from tb headers)
+    case (`TEST)  // `TEST selects which test case(s) to run (from tb headers)
       "TC_001": run_tc_001();
       "TC_002": run_tc_002();
       "TC_003": run_tc_003();

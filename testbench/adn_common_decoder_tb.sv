@@ -113,7 +113,7 @@ module adn_common_decoder_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   initial begin  // main initial
-    case (`TEST_NAME)
+    case (`TEST)
       "TC_001": begin
         $display("=======================Minimum Bound=======================");
         check_decoder(4'b0000, 1'b1);

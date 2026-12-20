@@ -110,12 +110,12 @@ module adn_common_rotating_xbar_tb;
         if (out_data === expected_data) begin
           `NOTE_CASE(1)
           if (`DEBUG) begin
-            $display("[%s] [PASS] Match at rot=%0d | Got: %p [%0t]", `TEST_NAME, rotation_index,
+            $display("[%s] [PASS] Match at rot=%0d | Got: %p [%0t]", `TEST, rotation_index,
                      out_data, $realtime);
           end
         end else begin
           `NOTE_CASE(0)
-          $display("[%s] [FAIL] Mismatch at rot=%0d! Got: %p, Expected: %p [%0t]", `TEST_NAME,
+          $display("[%s] [FAIL] Mismatch at rot=%0d! Got: %p, Expected: %p [%0t]", `TEST,
                    rotation_index, out_data, expected_data, $realtime);
         end
       end
@@ -192,7 +192,7 @@ module adn_common_rotating_xbar_tb;
     start_checking();
 
     // Execute requested test scenario
-    case (`TEST_NAME)
+    case (`TEST)
       "TC_DIR_01": run_tc_dir_01();
       "TC_ROT_01": run_tc_rot_01();
       "TC_RND_01": run_tc_rnd_01();
@@ -205,7 +205,7 @@ module adn_common_rotating_xbar_tb;
       end
 
       default: begin
-        $fatal(1, "Unrecognized `TEST_NAME '%s'", `TEST_NAME);
+        $fatal(1, "Unrecognized `TEST '%s'", `TEST);
       end
     endcase
 

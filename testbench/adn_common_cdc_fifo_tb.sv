@@ -523,10 +523,10 @@ module adn_common_cdc_fifo_tb;
 
   initial begin  // main initial
     automatic int iterations;
-    iterations = (`TEST_COUNT > 0) ? `TEST_COUNT : 1;
+    iterations = (`COUNT > 0) ? `COUNT : 1;
 
     for (int iter = 0; iter < iterations; iter++) begin
-      case (`TEST_NAME)
+      case (`TEST)
         "TC_001", "TC_RST_01":                           tc_reset();
         "TC_002", "TC_RD_01", "TC_WR_01":                tc_single_transfer();
         "TC_003", "TC_FULL_01", "TC_EMPTY_01":           tc_burst_fill_drain();
@@ -538,7 +538,7 @@ module adn_common_cdc_fifo_tb;
         "TC_009", "TC_ROB_01", "TC_ROB_02":              tc_corner_cases();
         "TC_ALL", "all", "default":                      run_all();
         default: begin
-          $display("Unrecognized test name '%s', running TC_ALL", `TEST_NAME);
+          $display("Unrecognized test name '%s', running TC_ALL", `TEST);
           run_all();
         end
       endcase

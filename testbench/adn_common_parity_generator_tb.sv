@@ -337,7 +337,7 @@ module adn_common_parity_generator_tb;
 
     $display(" RANDOM TEST ");
     test_pass  = 1'b1;
-    iterations = (`TEST_COUNT > 0) ? `TEST_COUNT : 100;
+    iterations = (`COUNT > 0) ? `COUNT : 100;
 
     repeat (iterations) begin
       random_data = $urandom();
@@ -416,7 +416,7 @@ module adn_common_parity_generator_tb;
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   initial begin
-    case (`TEST_NAME)
+    case (`TEST)
       "TC_001": even_parity_test();
       "TC_002": odd_parity_test();
       "TC_003": boundary_test();
@@ -437,7 +437,7 @@ module adn_common_parity_generator_tb;
         zero_numbits_test();
       end
 
-      default: $fatal(1, "\033[1;31mUNKNOWN TEST NAME: %s\033[0m", `TEST_NAME);
+      default: $fatal(1, "\033[1;31mUNKNOWN TEST NAME: %s\033[0m", `TEST);
 
     endcase
 

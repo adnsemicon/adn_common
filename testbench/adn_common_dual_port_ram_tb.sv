@@ -380,10 +380,10 @@ module adn_common_dual_port_ram_tb;
 
   initial begin  // main initial
     automatic int iterations;
-    iterations = (`TEST_COUNT > 0) ? `TEST_COUNT : 1;
+    iterations = (`COUNT > 0) ? `COUNT : 1;
 
     for (int iter = 0; iter < iterations; iter++) begin
-      case (`TEST_NAME)
+      case (`TEST)
         "TC_001":                   tc_simple_wr_rd();
         "TC_002":                   tc_wen_gating();
         "TC_003":                   tc_simul_diff_addr();
@@ -392,7 +392,7 @@ module adn_common_dual_port_ram_tb;
         "TC_006":                   tc_randomized_stress();
         "TC_ALL", "all", "default": run_all();
         default: begin
-          $display("Unrecognized test name '%s', running TC_ALL", `TEST_NAME);
+          $display("Unrecognized test name '%s', running TC_ALL", `TEST);
           run_all();
         end
       endcase
