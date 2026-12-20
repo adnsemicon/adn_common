@@ -11,6 +11,7 @@ This Repo is a collection of common modules used in ADN designs. The modules are
 [`adn_common_bin_to_gray`](document/source/adn_common_bin_to_gray.md)
 [`adn_common_cdc_fifo`](document/source/adn_common_cdc_fifo.md)
 [`adn_common_decoder`](document/source/adn_common_decoder.md)
+[`adn_common_dual_port_bram`](document/source/adn_common_dual_port_bram.md)
 [`adn_common_dual_port_ram`](document/source/adn_common_dual_port_ram.md)
 [`adn_common_edge_detect`](document/source/adn_common_edge_detect.md)
 [`adn_common_encoder`](document/source/adn_common_encoder.md)
