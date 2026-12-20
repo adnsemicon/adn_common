@@ -303,14 +303,20 @@ def strip_code_fences(text: str) -> str:
 	return text
 
 
-def build_prompt(file_name: str, file_text: str, instruction: str) -> str:
+def build_prompt(file_name: str, file_text: str, directives: list[tuple[int, str]]) -> str:
+	listing = "\n".join(
+		f"{index}. (line {line_no}) {instruction}"
+		for index, (line_no, instruction) in enumerate(directives, start=1)
+	)
 	return (
 		"You are editing a source file. "
-		"Apply only the first @nemotron directive described below and return only the full updated file contents. "
-		"Do not add explanations. Remove the processed @nemotron line from the file. "
-		"Leave any other @nemotron directives unchanged unless the requested edit must touch nearby code.\n\n"
+		"The file contains the @nemotron directives listed below. Apply ALL of them in a single pass and "
+		"return only the full updated file contents. Do not add explanations. "
+		"Each directive applies at the location of its own @nemotron line; "
+		"remove every processed @nemotron line from the file. "
+		"Do not change anything that the directives do not ask for.\n\n"
 		f"File name: {file_name}\n"
-		f"Instruction from the first @nemotron marker: {instruction.strip()}\n\n"
+		f"Directives:\n{listing}\n\n"
 		"Current file contents:\n"
 		"```text\n"
 		f"{file_text}"
@@ -318,15 +324,17 @@ def build_prompt(file_name: str, file_text: str, instruction: str) -> str:
 	)
 
 
-def ensure_processed_directive_removed(updated_text: str, instruction: str) -> str:
-	updated_match = find_first_directive(updated_text)
-	if updated_match and updated_match.group("instruction").strip() == instruction.strip():
-		start, end = updated_match.span()
-		line_end = end
-		if line_end < len(updated_text) and updated_text[line_end:line_end + 1] == "\n":
-			line_end += 1
-		return updated_text[:start] + updated_text[line_end:]
-	return updated_text
+def collect_directives(text: str) -> list[tuple[int, str]]:
+	directives = []
+	for match in DIRECTIVE_PATTERN.finditer(text):
+		instruction = match.group("instruction").strip()
+		if not instruction:
+			raise RuntimeError("Found an @nemotron marker without any instruction text on the same line.")
+		# The pattern's leading \s* can swallow preceding blank lines, so count up to the marker itself.
+		marker_pos = text.find("@nemotron", match.start())
+		line_no = text.count("\n", 0, marker_pos) + 1
+		directives.append((line_no, instruction))
+	return directives
 
 
 def process_file(
@@ -340,41 +348,39 @@ def process_file(
 		output_path = input_path.with_name(f"nemotron.{input_path.name}")
 	directives_applied = 0
 	initial_count = count_directives(current_text)
-	# Each request must consume at least one directive; this cap guarantees termination
-	# even if the model keeps re-emitting (or inventing) @nemotron lines.
-	max_iterations = initial_count
 	log(f"{input_path.name}: found {initial_count} @nemotron directive(s).")
+	# Normally a single request handles every directive. Extra passes only run if the model
+	# skipped some; each pass must make progress, so this is bounded by initial_count.
+	passes = 0
 
 	while True:
-		match = find_first_directive(current_text)
-		if not match:
+		directives = collect_directives(current_text)
+		if not directives:
 			break
-		if directives_applied >= max_iterations:
+		if passes >= initial_count:
 			raise RuntimeError(
-				f"Aborting after {directives_applied} request(s): the model output still contains "
-				f"{count_directives(current_text)} @nemotron directive(s) (it is re-emitting or adding them)."
+				f"Aborting after {passes} request(s): the model output still contains "
+				f"{len(directives)} @nemotron directive(s) (it is re-emitting or adding them)."
 			)
+		passes += 1
 
-		instruction = match.group("instruction").strip()
-		if not instruction:
-			raise RuntimeError("Found an @nemotron marker without any instruction text on the same line.")
-
-		remaining_before = count_directives(current_text)
-		log(f"[{directives_applied + 1}/{initial_count}] Applying: {truncate(instruction, 120)}")
+		remaining_before = len(directives)
+		log(f"[pass {passes}] Applying {remaining_before} directive(s) in one request:")
+		for line_no, instruction in directives:
+			log(f"    line {line_no}: {truncate(instruction, 100)}")
 		started = time.monotonic()
-		prompt = build_prompt(input_path.name, current_text, instruction)
+		prompt = build_prompt(input_path.name, current_text, directives)
 		updated_text = client.chat(prompt, max_tokens)
-		updated_text = ensure_processed_directive_removed(updated_text, instruction)
 		if updated_text == current_text:
-			raise RuntimeError(f"Model did not change the file for directive: {instruction}")
+			raise RuntimeError("Model did not change the file.")
 		remaining_after = count_directives(updated_text)
 		if remaining_after >= remaining_before:
 			raise RuntimeError(
-				f"Model did not consume the directive (remaining {remaining_before} -> {remaining_after}): {instruction}"
+				f"Model did not consume any directive (remaining {remaining_before} -> {remaining_after})."
 			)
 		log(f"    done in {time.monotonic() - started:.1f}s, {remaining_after} directive(s) left.")
 		current_text = updated_text
-		directives_applied += 1
+		directives_applied += remaining_before - remaining_after
 
 	if not directives_applied:
 		raise RuntimeError("No @nemotron directives were found in the input file.")
