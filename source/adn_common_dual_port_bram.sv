@@ -1,8 +1,8 @@
 /*
 
-@nemotron, write the purpose of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
+write the purpose of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
 
-@nemotron, describe the use case of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
+describe the use case of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
 
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
@@ -17,46 +17,46 @@ See LICENSE file in the project root for full license information
 
 */
 
-// @nemotron, add comments to the parameters, ports
+// add comments to the parameters, ports
 module adn_common_dual_port_bram #(
-    parameter longint DATA_WIDTH = 32,
-    parameter longint ADDR_WIDTH = 8
+    parameter longint DATA_WIDTH = 32, /**< Specifies the data width of the memory in bits. */
+    parameter longint ADDR_WIDTH = 8   /**< Specifies the address width, determining the depth of the memory. */
 ) (
-    input logic clk_i,
+    input logic clk_i, /**< Clock signal. Memory operations are synchronous to this signal. */
 
-    input logic                  wr_en_i,
-    input logic [ADDR_WIDTH-1:0] wr_addr_i,
-    input logic [DATA_WIDTH-1:0] wr_data_i,
+    input logic                  wr_en_i, /**< Write enable signal. When high, data is written to memory. */
+    input logic [ADDR_WIDTH-1:0] wr_addr_i, /**< Write address input. Selects the memory location to write to. */
+    input logic [DATA_WIDTH-1:0] wr_data_i, /**< Write data input. The data to be stored in memory. */
 
-    input  logic [ADDR_WIDTH-1:0] rd_addr_i,
-    output logic [DATA_WIDTH-1:0] rd_data_o
+    input  logic [ADDR_WIDTH-1:0] rd_addr_i, /**< Read address input. Selects the memory location to read from. */
+    output logic [DATA_WIDTH-1:0] rd_data_o /**< Read data output. The data read from the selected memory location. */
 );
 
-  // @nemotron, add comments to the functional blocks, signals, and submodules
+// add comments to the functional blocks, signals, and submodules
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // SIGNALS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////
+// SIGNALS
+//////////////////////////////////////////////////////////////////////////////////////////////////
 
-  logic [DATA_WIDTH-1:0] mem[2**ADDR_WIDTH];
+logic [DATA_WIDTH-1:0] mem[2**ADDR_WIDTH]; /**< Dual-port memory array storing data. Depth is 2^ADDR_WIDTH. */
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // ASSIGNMENTS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////
+// ASSIGNMENTS
+/////////////////////////////////////////////////////////////////////////////////////////////////
 
-  always_comb rd_data_o = mem[rd_addr_i];
+always_comb rd_data_o = mem[rd_addr_i]; /**< Continuously drives the read data output based on the read address. */
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // SEQUENTIALS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////
+// SEQUENTIALS
+/////////////////////////////////////////////////////////////////////////////////////////////////
 
-  always_ff @(posedge clk_i) begin
-    if (wr_en_i) mem[wr_addr_i] <= wr_data_i;
-  end
+always_ff @(posedge clk_i) begin
+    if (wr_en_i) mem[wr_addr_i] <= wr_data_i; /**< Synchronous write operation. Updates memory at the write address on rising edge of clock when write enable is asserted. */
+end
 
-  //////////////////////////////////////////////////////////////////////////////////////////////////
-  // INITIAL CHECKS
-  //////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////
+// INITIAL CHECKS
+/////////////////////////////////////////////////////////////////////////////////////////////////
 
 `ifdef SIMULATION
   initial begin
@@ -67,4 +67,3 @@ module adn_common_dual_port_bram #(
 `endif  // SIMULATION
 
 endmodule
-
