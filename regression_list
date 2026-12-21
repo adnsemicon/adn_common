@@ -8,7 +8,7 @@ ci_simulate adn_common_hs_combiner_tb TC_ALL 100
 ci_simulate adn_common_parity_generator_tb TC_ALL 0
 # ci_simulate adn_common_pipeline_join_tb TC_ALL 1000 # TB FAILURE. HERE WE GO AGAIN
 # ci_simulate adn_common_pipeline_split_tb TC_ALL 1000 # TB FAILURE. HERE WE GO AGAIN
-# ci_simulate adn_common_pipeline_tb TC_ALL 1000 # TB FAILURE
+ci_simulate adn_common_pipeline_tb TC_ALL 1000
 ci_simulate adn_common_range_checker_tb TC_ALL 1000
 ci_simulate adn_common_ring_counter_tb TC_ALL 1000
 ci_simulate adn_common_rotating_xbar_tb TC_ALL 1000
