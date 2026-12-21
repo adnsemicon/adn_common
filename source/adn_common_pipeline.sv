@@ -1,15 +1,9 @@
 /*
 
-### Purpose
-This module implements a one-entry elastic pipeline stage with registered payload data and
-ready/valid flow control. It decouples an upstream producer from a downstream consumer while
-retaining at most one data item.
+@nemotron, write the purpose of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
 
-### Use Case
-This pipeline stage is suitable for adding a register boundary in a streaming datapath, improving
-timing while preserving normal ready/valid backpressure. The synchronous clear input can be used
-to discard pending pipeline data, while the asynchronous active-low reset restores the stage to
-its empty state.
+@nemotron, describe the use case of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
+
 
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
@@ -45,24 +39,19 @@ module adn_common_pipeline #(
   // SIGNALS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  logic is_full;       // Indicates that the pipeline currently holds valid data
+  logic is_full;  // Indicates that the pipeline currently holds valid data
   logic is_full_next;  // Combinational state value to register on the next clock
+
+  logic empty_next;  // @nemotron, add comments
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // When empty, admit an input without waiting for the downstream interface.
-  // When full, accept an input only when the downstream stage accepts the current output.
-  // clear_i blocks new handshakes and causes the pipeline to become empty.
-  always_comb data_in_ready_o = ~clear_i & (is_full ? data_out_ready_i : arst_ni);
-
-  // Valid remains asserted while a registered payload is in the pipeline.
-  always_comb data_out_valid_o = is_full;
-
-  // Keep the entry occupied if downstream backpressure prevents an output handshake.
-  // Load the entry for a new input handshake and clear it synchronously when requested.
-  always_comb is_full_next = ~clear_i & (data_in_valid_i | (is_full & ~data_out_ready_i));
+  always_comb empty_next = clear_i | data_out_ready_i | ~is_full;
+  always_comb data_in_ready_o = arst_ni & empty_next;
+  always_comb data_out_valid_o = is_full & ~clear_i;
+  always_comb is_full_next = data_in_valid_i | ~empty_next;
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SEQUENTIALS
