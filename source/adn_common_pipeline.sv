@@ -1,9 +1,8 @@
 /*
 
-@nemotron, write the purpose of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
+This module implements a common pipeline handshake interface for data transfer between clock domains or functional blocks. It provides a ready/valid interface with backpressure support, ensuring data integrity and flow control through a simple single-stage pipeline register. The design supports asynchronous active-low reset and synchronizes data on the rising clock edge, making it suitable for integration into larger SoC data paths where reliable data movement and status signaling are required.
 
-@nemotron, describe the use case of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
-
+Use case: This module is used to stage data through a pipeline register with handshake-based flow control. It is ideal for connecting IP blocks or clock domains where the producer and consumer operate asynchronously or have varying latency requirements. The pipeline asserts `data_out_valid_o` when valid data is present and respects `data_out_ready_i` from the downstream consumer to prevent data loss. The `data_in_ready_o` signal provides backpressure to the upstream sender when the pipeline is full or reset is active, ensuring no data is accepted unless it can be safely stored. This pattern is commonly used in register files, DMA descriptors, and interrupt handling logic where deterministic data transfer is needed without a full AXI or streaming interface.
 
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
@@ -42,7 +41,7 @@ module adn_common_pipeline #(
   logic is_full;  // Indicates that the pipeline currently holds valid data
   logic is_full_next;  // Combinational state value to register on the next clock
 
-  logic empty_next;  // @nemotron, add comments
+  logic empty_next;  // Pipeline is empty when high; ready to accept new data
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
