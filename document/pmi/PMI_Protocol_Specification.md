@@ -17,7 +17,7 @@ PMI supports:
 | -------- | --------- | ------------ | ------------------------------------- |
 | `clk`    | Global    | 1            | Rising-edge clock                     |
 | `arst_n` | Global    | 1            | Asynchronous active-low reset         |
-| `maddr`  | M->S      | 1 to 32      | Naturally aligned address             |
+| `maddr`  | M->S      | 1 to 64      | Byte address (offset bits ignored)    |
 | `mwe`    | M->S      | 1            | Write enable (1=write, 0=read)        |
 | `mwdata` | M->S      | 8/16/32/64   | Write data                            |
 | `mstrb`  | M->S      | DATA_WIDTH/8 | Byte write strobes                    |
@@ -124,7 +124,7 @@ No minimum or maximum response latency is required by PMI.
 
 ### PR-16 Address Alignment
 
-`maddr` shall be naturally aligned to the data bus width.
+Transactions target addresses naturally aligned to the data bus width (`DATA_WIDTH / 8` bytes). In case of an unaligned `maddr`, the lower `log2(DATA_WIDTH / 8)` byte-offset bits are ignored (treated as zero), so the access targets the containing naturally aligned word. Byte lane selection for writes is governed by `mstrb`.
 
 ## 6. Response Encoding
 
