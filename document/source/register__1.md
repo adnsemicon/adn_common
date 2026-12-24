@@ -19,17 +19,17 @@
 
 |Name|Direction|Type|Dimension|Description|
 |-|-|-|-|-|
-|arst_ni|input|logic|||
-|clk_i|input|logic|||
-|d_i|input|logic [DW-1:0]|||
-|d_o|output|logic [DW-1:0]|||
+|arst_ni|input|logic||Asynchronous active-low reset|
+|clk_i|input|logic||Clock signal|
+|d_i|input|logic [DW-1:0]||Data input|
+|d_o|output|logic [DW-1:0]||Data output|
 
 
 ## Description
 
-@#nemotron, write the purpose of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
+write the purpose of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
 
-@#nemotron, describe the use case of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
+describe the use case of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
 
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
