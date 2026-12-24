@@ -34,5 +34,5 @@ ${ADN_COMMON}/source/adn_common_rotating_xbar.sv
 ${ADN_COMMON}/source/adn_common_round_robin_arbiter.sv
 ${ADN_COMMON}/source/adn_common_synchronizer.sv
 ${ADN_COMMON}/source/adn_common_xbar.sv
-${ADN_COMMON}/source/register.sv
+${ADN_COMMON}/source/register__1.sv
 -i ${ADN_COMMON}/include

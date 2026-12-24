@@ -1,12 +1,12 @@
-# register (module)
+# register__1 (module)
 
 ### Author: Foez Ahmed (foez.official@gmail.com)
 
-### Source: register.sv
+### Source: register__1.sv
 
 ## Top IO
 
-<img src="./register_top.svg">
+<img src="./register__1_top.svg">
 
 ## Parameters
 
@@ -27,9 +27,9 @@
 
 ## Description
 
-write the purpose of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
+@#nemotron, write the purpose of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
 
-describe the use case of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
+@#nemotron, describe the use case of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
 
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
