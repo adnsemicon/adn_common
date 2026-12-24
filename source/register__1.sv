@@ -36,9 +36,9 @@ module register__1 #(
 
   always_ff @(posedge clk_i or negedge arst_ni) begin
     if (~arst_ni) begin
-      d_reg <= '0;
+      d_o <= '0;
     end else begin
-      d_reg <= d_i;
+      d_o <= d_i;
     end
   end
 
