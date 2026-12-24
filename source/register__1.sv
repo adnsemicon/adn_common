@@ -1,8 +1,8 @@
 /*
 
-@#nemotron, write the purpose of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
+@nemotron, write the purpose of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
 
-@#nemotron, describe the use case of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
+@nemotron, describe the use case of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
 
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
@@ -17,7 +17,7 @@ See LICENSE file in the project root for full license information
 
 */
 
-// @#nemotron, add comments to the parameters, ports
+// @nemotron, add comments to the parameters, ports
 module register__1 #(
     parameter int DW = 8
 ) (
@@ -28,7 +28,7 @@ module register__1 #(
     output logic [DW-1:0] d_o
 );
 
-  // @#nemotron, add comments to the functional blocks, signals, and submodules
+  // @nemotron, add comments to the functional blocks, signals, and submodules
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // SEQUENTIALS
