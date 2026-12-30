@@ -11,7 +11,8 @@ The `adn_common_cdc_fifo` is primarily used in digital systems where data must b
 | 0.1      | 2026-07-27 | Ahasan Ullah Khalid | Initial version                                    |
 | 1.0      | 2026-07-29 | Ahasan Ullah Khalid | Stable release                                     |
 | 1.1      | 2026-08-02 | Foez Ahmed          | Ratified                                           |
-| 1.2      | 2026-08-19 | Ahasan Ullah Khalid | Stable release                                     |
+| 2.0      | 2026-08-19 | Ahasan Ullah Khalid | Stable release                                     |
+| 2.1      | 2026-12-30 | Foez Ahmed          | Ratified                                           |
 
 Author : Ahasan Ullah Khalid (aukhalid02@gmail.com)
 This file is part of adnsemicon/adn_common
@@ -58,6 +59,8 @@ module adn_common_cdc_fifo #(
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
   logic common_arst_n;  // Combined asynchronous reset for both domains
+  logic data_in_rst_ni;  // synchronized reset for input domain
+  logic data_out_rst_ni;  // synchronized reset for output domain
 
   logic [FIFO_SIZE:0] wr_addr;  // Write pointer (binary)
   logic [FIFO_SIZE:0] rd_addr;  // Read pointer (binary)
@@ -94,7 +97,7 @@ module adn_common_cdc_fifo #(
 
   always_comb empty_oc = (wr_addr_ == rd_addr);
 
-  always_comb data_in_ready_o = common_arst_n & ~full_ic;
+  always_comb data_in_ready_o = data_in_arst_ni & ~full_ic;
   always_comb data_out_valid_o = ~empty_oc;
 
   always_comb in_hs = data_in_valid_i & data_in_ready_o;
@@ -169,12 +172,36 @@ module adn_common_cdc_fifo #(
 
   // Multi-stage synchronizers for CDC
   adn_common_synchronizer #(
+      .WIDTH(1),
+      .STAGES(2),
+      .RESET_VALUE('0)
+  ) rst_sync_ic (
+      .clk_i(data_in_clk_i),
+      .arst_ni(common_arst_n),
+      .en_i('1),
+      .data_i('1),
+      .data_o(data_in_rst_ni)
+  );
+
+  adn_common_synchronizer #(
+      .WIDTH(1),
+      .STAGES(2),
+      .RESET_VALUE('0)
+  ) rst_sync_oc (
+      .clk_i(data_out_clk_i),
+      .arst_ni(common_arst_n),
+      .en_i('1),
+      .data_i('1),
+      .data_o(data_out_rst_ni)
+  );
+
+  adn_common_synchronizer #(
       .WIDTH(FIFO_SIZE + 1),
       .STAGES(1),
       .RESET_VALUE('0)
   ) wr_ptr_ic (
       .clk_i(data_in_clk_i),
-      .arst_ni(common_arst_n),
+      .arst_ni(data_in_rst_ni),
       .en_i(in_hs),
       .data_i(wpgi),
       .data_o(wr_ptr_pass)
@@ -186,7 +213,7 @@ module adn_common_cdc_fifo #(
       .RESET_VALUE('0)
   ) wr_ptr_oc (
       .clk_i(data_out_clk_i),
-      .arst_ni(common_arst_n),
+      .arst_ni(data_out_rst_ni),
       .en_i('1),
       .data_i(wr_ptr_pass),
       .data_o(wpgo)
@@ -198,7 +225,7 @@ module adn_common_cdc_fifo #(
       .RESET_VALUE('0)
   ) rd_ptr_oc (
       .clk_i(data_out_clk_i),
-      .arst_ni(common_arst_n),
+      .arst_ni(data_out_rst_ni),
       .en_i(out_hs),
       .data_i(rpgi),
       .data_o(rd_ptr_pass)
@@ -210,7 +237,7 @@ module adn_common_cdc_fifo #(
       .RESET_VALUE('0)
   ) rd_ptr_ic (
       .clk_i(data_in_clk_i),
-      .arst_ni(common_arst_n),
+      .arst_ni(data_in_rst_ni),
       .en_i('1),
       .data_i(rd_ptr_pass),
       .data_o(rpgo)
