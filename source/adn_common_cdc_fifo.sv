@@ -94,7 +94,7 @@ module adn_common_cdc_fifo #(
 
   always_comb empty_oc = (wr_addr_ == rd_addr);
 
-  always_comb data_in_ready_o = ~full_ic;
+  always_comb data_in_ready_o = common_arst_n & ~full_ic;
   always_comb data_out_valid_o = ~empty_oc;
 
   always_comb in_hs = data_in_valid_i & data_in_ready_o;
