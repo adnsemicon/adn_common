@@ -8,8 +8,6 @@
 
 <img src="./adn_common_edge_detect_top.svg">
 
-<img src="./adn_common_edge_detect_des.svg">
-
 ## Parameters
 
 |Name|Type|Dimension|Default|Description|
@@ -18,6 +16,8 @@
 
 
 ## Ports
+
+<img src="./adn_common_edge_detect_des.svg">
 
 |Name|Direction|Type|Dimension|Description|
 |-|-|-|-|-|
