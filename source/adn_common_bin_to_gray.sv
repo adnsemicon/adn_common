@@ -1,8 +1,16 @@
 /*
 
-@nemotron, write the purpose of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
+# Binary to Gray Code Converter
 
-@nemotron, describe the use case of this module in markdown format here. This is already in multi-line comment, so don't add any additional comment syntax.
+This module converts a binary number to its Gray code equivalent. Gray code is a binary numeral system where two successive values differ in only one bit, which helps prevent errors in digital systems during state transitions.
+
+## Use Case
+
+This module is useful in applications such as:
+- Rotary encoder interfaces where position changes should be detected reliably
+- FIFO pointer synchronization across clock domains
+- Karnaugh map simplification and digital design
+- Any application requiring error-minimizing state transitions
 
 | REVISION | DATE       | AUTHOR          | DESCRIPTION                                            |
 |----------|------------|-----------------|--------------------------------------------------------|
@@ -17,21 +25,25 @@ See LICENSE file in the project root for full license information
 
 */
 
-// @nemotron, add comments to the parameters, ports
+// Module parameters and ports
 module adn_common_bin_to_gray #(
-    parameter int WIDTH = 8
+    parameter int WIDTH = 8  // Width of the binary and gray code words
 ) (
-    input logic [WIDTH-1:0] bin_i,
+    input logic [WIDTH-1:0] bin_i,   // Binary input to be converted
 
-    output logic [WIDTH-1:0] gray_o
+    output logic [WIDTH-1:0] gray_o  // Gray code output
 );
 
-  // @nemotron, add comments to the functional blocks, signals, and submodules
+  // Functional blocks, signals, and submodules:
+  // This module contains a single combinational logic block that performs
+  // the binary to gray code conversion using the XOR operation.
 
   //////////////////////////////////////////////////////////////////////////////////////////////////
   // ASSIGNMENTS
   //////////////////////////////////////////////////////////////////////////////////////////////////
 
+  // Binary to Gray code conversion: gray = binary XOR (binary >> 1)
   always_comb gray_o = bin_i ^ (bin_i >> 1);
 
 endmodule
+
