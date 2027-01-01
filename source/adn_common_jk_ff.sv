@@ -17,7 +17,7 @@ This module is primarily used in digital logic designs requiring state storage w
  
 Author : Shuparna Haque (sheikhshuparna3108@gmail.com)
 This file is part of https://github.com/adnsemicon/adn_common
-Copyright (c) 2026 ADN Semiconductors
+Copyright (c) 2027 ADN Semiconductors
 Licensed under the MIT License
 See LICENSE file in the project root for full license information
  
