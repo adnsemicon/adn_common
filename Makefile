@@ -255,6 +255,15 @@ update_doc_list:
 	@make -s create_all_docs
 	@cat readme_base.md > readme.md
 	@echo "" >> readme.md
+	@echo '<link rel="preconnect" href="https://fonts.googleapis.com">' >> readme.md
+	@echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' >> readme.md
+	@echo '<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@900&display=swap" rel="stylesheet">' >> readme.md
+	@echo '' >> readme.md
+	@echo '<div style="display: flex; gap: 16px; font-family: 'Roboto', monospace; font-size: 1.5em; font-weight: 900; text-decoration: none;">' >> readme.md
+	@echo '  <a href="./.github/SV_CODING_STD.md" style="color: #5eb624;"><u>Coding & Commenting Guidelines</u></a>' >> readme.md
+	@echo '  <a href="./.github/testbench.md" style="color: #00ccff;"><u>Testbench Guideline</u></a>' >> readme.md
+	@echo '</div>' >> readme.md
+	@echo "" >> readme.md
 	@echo "## SOURCE" >> readme.md
 	@$(foreach file, $(shell find $(REPO_ROOT)/document/source -name "*.md" | sort), make -s get_source_doc_header FILE=$(file);)
 	@echo "" >> readme.md
@@ -274,11 +283,6 @@ update_doc_list:
 	@$(foreach file, $(shell find $(REPO_ROOT)/document/include -name "*.md" | sort), make -s get_source_doc_header FILE=$(file);)
 	@echo "" >> readme.md
 	@$(foreach file, $(shell find $(REPO_ROOT)/submodule/ -wholename "$(REPO_ROOT)/submodule/*/document/include/*/*.md" | sort), make -s get_source_doc_header FILE=$(file);)
-	@perl -pi -e 's|submodule/([^/]+)|https://github.com/adnsemicon/$$1/blob/main|g' readme.md
-	@echo "" >> readme.md
-	@echo "---" >> readme.md
-	@echo "" >> readme.md
-	@echo '<span style="font-size: 1.3em; font-weight: bold;"> <a href="./.github/SV_CODING_STD.md">Coding & Commenting Guidelines</a></span>' >> readme.md
 	@echo "" >> readme.md
 
 .PHONY: create_all_docs

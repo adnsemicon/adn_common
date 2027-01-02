@@ -22,6 +22,16 @@ begin                                                                           
 end                                                                                                \
 
 
+`define DUMPVARS(__ARGS__)                                                                         \
+fork                                                                                               \
+  begin                                                                                            \
+    #1step;                                                                                        \
+    if (`VCD)                                                                                      \
+    $dumpvars``__ARGS__``;                                                                         \
+  end                                                                                              \
+join_none                                                                                          \
+
+
 `define TESTBENCH_SETUP                                                                            \
 initial $display("\033[7;38m################ TEST STARTED ################\033[0m");               \
                                                                                                    \
@@ -37,7 +47,6 @@ initial begin                                                                   
   if (!$value$plusargs("COUNT=%d", `COUNT)) `COUNT = 1;                                            \
   if (!$value$plusargs("VCD=%d", `VCD)) `VCD = 0;                                                  \
   if (`VCD) $dumpfile($sformatf("%s.vcd", `TOP));                                                  \
-  if (`VCD) $dumpvars(1);                                                                          \
   if (!$value$plusargs("DEBUG=%d", `DEBUG)) `DEBUG = 0;                                            \
   $display("SIMULATING TOP: %s, TEST: %s, COUNT: %0d, VCD: %0d, DEBUG: %0d",                       \
             `TOP, `TEST, `COUNT, `VCD, `DEBUG);                                                    \
