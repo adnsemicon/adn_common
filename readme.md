@@ -6,6 +6,15 @@ This Repo is a collection of common modules used in ADN designs. The modules are
   <a href="document/pmi/PMI_Protocol_Specification.md">PMI Protocol Specification</a>
 </span>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@900&display=swap" rel="stylesheet">
+
+<div style="display: flex; gap: 16px; font-family: Roboto, monospace; font-size: 1.5em; font-weight: 900; text-decoration: none;">
+  <a href="./.github/SV_CODING_STD.md" style="color: #5eb624;"><u>Coding & Commenting Guidelines</u></a>
+  <a href="./.github/testbench.md" style="color: #00ccff;"><u>Testbench Guideline</u></a>
+</div>
+
 ## SOURCE
 [`adn_common_address_decoder`](document/source/adn_common_address_decoder.md)
 [`adn_common_bin_to_gray`](document/source/adn_common_bin_to_gray.md)
@@ -56,8 +65,4 @@ This Repo is a collection of common modules used in ADN designs. The modules are
 [`adn_common_pmi/typedef.svh`](document/include/adn_common_pmi/typedef.md)
 [`adn_common_synth_directives.svh`](document/include/adn_common_synth_directives.md)
 
-
----
-
-<span style="font-size: 1.3em; font-weight: bold;"> <a href="./.github/SV_CODING_STD.md">Coding & Commenting Guidelines</a></span>
 
